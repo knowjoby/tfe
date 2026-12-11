@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 1: Code is a text file</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lab="l1-01">
+<header class="top"><div class="in">
+  <h1>Code is a text file</h1>
+  <p class="mission">Before anything runs, code is just text that someone typed into a file. Your first skill: read it like a set of instructions, one line at a time.</p>
+</div></header>
+<main>
+
+<section class="station">
+  <h2><span class="n">1</span>Meet <code>fees.py</code></h2>
+  <p class="lead">This file works out the fee PayOps charges on one payment. The ending <code>.py</code> tells the computer "this is Python". Click each line to hear what it says in plain English.</p>
+  <div class="w-read" data-file="payops/fees.py">
+<textarea>
+# fees.py: works out the processing fee for one payment
+
+amount = 84.20
+fee_rate = 0.029
+fixed_fee = 0.30
+
+fee = amount * fee_rate + fixed_fee
+fee = round(fee, 2)
+
+print("Payment:", amount)
+print("Fee:", fee)
+</textarea>
+<script type="application/json">{
+"1": "A <b>comment</b>. Anything after # is a note for humans. The computer skips it completely.",
+"3": "Create a label called <b>amount</b> and put the number 84.20 in it. The = sign means \"store this\", not \"is equal to\".",
+"4": "Create <b>fee_rate</b> and store 0.029, which is 2.9%.",
+"5": "Create <b>fixed_fee</b> and store 0.30, the flat 30 cents added to every payment.",
+"7": "Do the maths on the right first: amount × fee_rate + fixed_fee. Then store the result in a new label, <b>fee</b>.",
+"8": "Round fee to 2 decimal places and store it back into fee, replacing the old value. A label can be reused.",
+"10": "<b>print</b> shows something on screen. Here: the text \"Payment:\" followed by the value inside amount.",
+"11": "Show the text \"Fee:\" followed by the value inside fee."
+}</script>
+  </div>
+  <div class="ba"><b>As a BA:</b> this is a business rule ("fee = 2.9% + 30c") written so precisely that a machine can follow it. Requirements you have written are the same thing, for people.</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">2</span>Predict before you run</h2>
+  <p class="lead">Commit to an answer first. Guessing wrong is where the learning happens.</p>
+  <div class="w-predict" data-file="payops/fees.py" data-options="Payment: 84.20\nFee: 2.74|Payment: 84.2\nFee: 2.74|Payment: amount\nFee: fee">
+<textarea>
+# fees.py: works out the processing fee for one payment
+
+amount = 84.20
+fee_rate = 0.029
+fixed_fee = 0.30
+
+fee = amount * fee_rate + fixed_fee
+fee = round(fee, 2)
+
+print("Payment:", amount)
+print("Fee:", fee)
+</textarea>
+    <p class="q">What will this file print?</p>
+    <div class="explain">Python shows <code>84.20</code> as <code>84.2</code>: to it they are the same number, and the trailing zero is dropped. Words in quotes are printed exactly as written; names without quotes are swapped for the value stored inside them. The trailing-zero detail matters in payments: later you'll see why money needs its own special number type.</div>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">3</span>Change it and run it</h2>
+  <p class="lead">This is real Python, running in your browser. Change the amount to <code>1250</code> and press Run. Then try a fee rate of <code>0.015</code>. You can't break anything here.</p>
+  <div class="w-run" data-file="payops/fees.py">
+<textarea>
+# fees.py: works out the processing fee for one payment
+
+amount = 84.20
+fee_rate = 0.029
+fixed_fee = 0.30
+
+fee = amount * fee_rate + fixed_fee
+fee = round(fee, 2)
+
+print("Payment:", amount)
+print("Fee:", fee)
+</textarea>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">4</span>Same idea, other languages</h2>
+  <p class="lead">A customer's system might be written in JavaScript or Java. The parts are the same; only the spelling changes. Hover a coloured part to see its match in every language.</p>
+  <div class="w-lens">
+<pre data-lang="Python">
+⟦1|# works out the processing fee⟧
+⟦2|amount = 84.20⟧
+⟦2|fee_rate = 0.029⟧
+⟦3|fee = amount * fee_rate + 0.30⟧
+⟦4|print("Fee:", fee)⟧
+</pre>
+<pre data-lang="JavaScript">
+⟦1|// works out the processing fee⟧
+⟦2|const amount = 84.20;⟧
+⟦2|const feeRate = 0.029;⟧
+⟦3|const fee = amount * feeRate + 0.30;⟧
+⟦4|console.log("Fee:", fee);⟧
+</pre>
+<pre data-lang="Java">
+public class Fees {
+  public static void main(String[] args) {
+    ⟦1|// works out the processing fee⟧
+    ⟦2|double amount = 84.20;⟧
+    ⟦2|double feeRate = 0.029;⟧
+    ⟦3|double fee = amount * feeRate + 0.30;⟧
+    ⟦4|System.out.println("Fee: " + fee);⟧
+  }
+}
+</pre>
+<ul class="legend"><li data-k="1">a note for humans</li><li data-k="2">store a value under a name</li><li data-k="3">calculate and store</li><li data-k="4">show it on screen</li></ul>
+  </div>
+  <p class="small">Notice: JavaScript and Java end lines with <code>;</code>, and Java wraps everything in extra lines (a class and a <code>main</code>). That's ceremony, not a different idea.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">5</span>Spot the bug</h2>
+  <p class="lead">A colleague edited the file and now it crashes. Run it, read the error, click the line that's wrong, then fix it.</p>
+  <div class="w-bug" data-file="payops/fees.py" data-line="7" data-expect="Payment: 84.2\nFee: 2.74" data-hints="The error report names a line number and a name Python doesn't recognise.|Compare the names on line 7 with the names created on lines 3 to 5, letter by letter.|Line 7 says amout. The label created on line 3 is amount.">
+<textarea>
+# fees.py: works out the processing fee for one payment
+
+amount = 84.20
+fee_rate = 0.029
+fixed_fee = 0.30
+
+fee = amout * fee_rate + fixed_fee
+fee = round(fee, 2)
+
+print("Payment:", amount)
+print("Fee:", fee)
+</textarea>
+<textarea class="fix">
+# fees.py: works out the processing fee for one payment
+
+amount = 84.20
+fee_rate = 0.029
+fixed_fee = 0.30
+
+fee = amount * fee_rate + fixed_fee
+fee = round(fee, 2)
+
+print("Payment:", amount)
+print("Fee:", fee)
+</textarea>
+    <p class="q">The fee calculation crashes. Find and fix the faulty line.</p>
+  </div>
+  <div class="ba"><b>FDE habit:</b> a single wrong letter stops everything. When an AI tool "fixes" code, check the names it used really exist. This is one of the most common mistakes AI makes.</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">6</span>Quick check</h2>
+  <div class="w-quiz" data-correct="1" data-options="Which company wrote the code|Which language the file is written in, so which program can run it|How important the file is" data-why="The name and ending say nothing about who wrote it.|The ending is a label for the language: .py is Python, .js is JavaScript, .java is Java. In a customer's repo this tells you what you're looking at before you open a file.|All files matter equally to the computer; the ending only says which language it is.">A customer sends you a folder with <code>refunds.py</code>, <code>refunds.js</code> and <code>Refunds.java</code>. What does the ending of each file name tell you?</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">7</span>Use your AI tool on it</h2>
+  <div class="w-ai">
+    <p class="prompt">Explain fees.py line by line in plain English for a business analyst who has never coded. For each line, say what it does and why it is there. Do not suggest changes.</p>
+    <ul><li>Did it cover every line, including the comment?</li><li>Did it say that <code>=</code> stores a value rather than comparing?</li><li>Did it describe anything that isn't actually in the file? If so, it made it up.</li></ul>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">8</span>Explain it back</h2>
+  <p class="lead">Two sentences each. If you can say it simply, you understand it.</p>
+  <div class="w-explain"></div>
+  <div class="w-done"></div>
+</section>
+
+</main>
+<script src="../assets/engine.js"></script>
+</body>
+</html>

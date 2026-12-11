@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FDE Foundations Lab</title>
+<meta name="description" content="An interactive engineering playground that teaches backend, API, database and debugging fundamentals to business analysts becoming forward deployed engineers. Real Python runs in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="bar"><a href="index.html">FDE Foundations Lab</a><span class="where">From business analyst to forward deployed engineer</span></div>
+  <div class="hero-grid">
+    <div>
+      <h1>Learn how software works by poking a real one</h1>
+      <p class="mission">No lectures. Every lab is a small live piece of PayOps, a payments operations app: read it, run it, break it, fix it, then explain it to an engineer and to a customer.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</div></header>
+<main>
+
+<section class="lvl">
+  <h2>Level 1: Recognise and explain</h2>
+  <p>Read code line by line, know what each part does and where it lives, decode errors. Start at lab 1 and follow the lines in order.</p>
+  <div class="lines" id="map"></div>
+</section>
+
+<section class="lvl">
+  <h2>Later levels</h2>
+  <div class="later">
+    <div><b>Level 2: Read, trace and debug with agents</b><span>Integration (auth, retries, idempotency, webhooks), SQL joins and transactions, Docker and deploys, logs and security, AI diff review, LLM tool calling and RAG. Capstone: fix PayOps written in a language you haven't seen.</span></div>
+    <div><b>Level 3: Design, deploy and advise</b><span>Discovery and scoping, integration design, agents with human approval, evals, deploying into a customer's cloud, incident game days. Capstone: ship the Payments Operations Intelligence Platform.</span></div>
+  </div>
+</section>
+
+<section class="lvl">
+  <h2>What you'll do in the labs</h2>
+  <div class="pat">
+    <div><b>Read aloud</b><span>Click any line of code to hear it in plain English.</span></div>
+    <div><b>Predict, then run</b><span>Commit to an answer, then real Python runs and shows the truth.</span></div>
+    <div><b>Step through</b><span>Run a program one line at a time and watch memory change.</span></div>
+    <div><b>Spot the bug</b><span>Run it, find the faulty line, fix it, check it. Hints only when you ask.</span></div>
+    <div><b>Language lens</b><span>The same idea in Python, JavaScript and Java, with matching parts linked.</span></div>
+    <div><b>AI card</b><span>A prompt for Copilot, Droid or Claude Code, and what to check in its answer.</span></div>
+  </div>
+  <p class="small" style="margin-top:18px">Your progress and notes are saved only in this browser. Python runs on your own device; nothing you type is sent anywhere.</p>
+</section>
+
+</main>
+<footer class="foot"><div class="in"><span>Built for one learner's path to forward deployed engineering.</span><a href="https://github.com/knowjoby/towards-forward-engineer/blob/main/curriculum.md">Full curriculum</a></div></footer>
+<script src="assets/engine.js"></script>
+<script>
+{
+  const {LABS, GROUPS, BUILT, load, esc} = window.FDE;
+  const s = load();
+  const done = LABS.filter(l => (s.labs[l.id] || {}).c === 'got').length;
+  const shaky = LABS.filter(l => ['shaky', 'lost'].includes((s.labs[l.id] || {}).c)).length;
+  document.getElementById('stats').innerHTML =
+    `<div class="stat"><b>${done}</b><span>labs understood</span></div><div class="stat"><b>${shaky}</b><span>to revisit</span></div><div class="stat"><b>${BUILT}</b><span>of ${LABS.length} built so far</span></div>`;
+  document.getElementById('map').innerHTML = GROUPS.map((g, gi) => {
+    const items = LABS.filter(l => l.g === gi).map(l => {
+      const st = (s.labs[l.id] || {}).c;
+      const cls = st === 'got' ? 'ok' : st ? 'shaky' : '';
+      const inner = `<span class="dot"></span><span class="num">${l.n}</span><span class="t">${esc(l.t)}</span>`;
+      return l.n <= BUILT ? `<li class="${cls}"><a href="labs/${l.id}.html">${inner}</a></li>` : `<li class="soon"><span class="st">${inner}<span class="tag">soon</span></span></li>`;
+    }).join('');
+    return `<div class="lineg" style="--lc:${g.c}"><h3><i></i>${esc(g.name)}</h3><ol class="route">${items}</ol></div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
