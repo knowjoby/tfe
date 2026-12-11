@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stage 4: See the data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-stage="4">
+<header class="top"><div class="in">
+  <h1>Stage 4: See the data</h1>
+  <p class="mission">Every customer conversation ends up at the data: what's stored, where, and in what shape. Now you'll open the database directly and connect what you see to the code from Stage 3.</p>
+  <div class="outcome"><b>By the end:</b> you can open the database, query it with basic SQL, and show which class and which migration define each column.</div>
+  <div class="meta"><span>About 45 minutes</span><span>Keep the app running from Stage 2</span></div>
+</div></header>
+<main>
+
+<section class="station">
+  <h2>Steps</h2>
+
+  <div class="step"><div class="sn">1</div><div>
+    <h3>Open the database console</h3>
+    <p><code>psql</code> is PostgreSQL's command-line console. Run it inside the database container, as the <code>postgres</code> user:</p>
+    <div class="cmd"><span class="lbl">Terminal</span><pre>docker compose exec web-db psql -U postgres</pre></div>
+    <div class="see">The prompt changes to <code>postgres=#</code>. You're now typing to the database, not your Mac. Commands that start with a backslash are console shortcuts; everything else is SQL.</div>
+  </div></div>
+
+  <div class="step"><div class="sn">2</div><div>
+    <h3>Find the right database and its tables</h3>
+    <p>One database server can hold several databases. List them, connect to the app's one, then list its tables:</p>
+    <div class="cmd"><span class="lbl">psql</span><pre>\l
+\c web_dev
+\dt</pre></div>
+    <div class="see"><code>\l</code> shows <code>web_dev</code> and <code>web_test</code>: they were created by <code>project/db/create.sql</code>. <code>\dt</code> shows two tables: <code>textsummary</code> (the app's data) and <code>aerich</code> (the migration tool's record of which migrations ran).</div>
+    <p class="why">Remember <code>DATABASE_URL=…/web_dev</code> in <code>docker-compose.yml</code>? That's how the app knows to use this database.</p>
+  </div></div>
+
+  <div class="step"><div class="sn">3</div><div>
+    <h3>Look at the table's structure</h3>
+    <div class="cmd"><span class="lbl">psql</span><pre>\d textsummary</pre></div>
+    <div class="see">Four columns: <code>id</code> (integer), <code>url</code> (text), <code>summary</code> (text), <code>created_at</code> (timestamp with time zone), and a line saying <code>id</code> is the <b>PRIMARY KEY</b>.</div>
+    <p>Compare it with the class from Stage 3. The ORM turned each field into a column, and added <code>id</code> automatically:</p>
+    <div class="scroll"><table class="trouble"><thead><tr><th>In the class (models/tortoise.py)</th><th>In the table</th></tr></thead><tbody>
+      <tr><td>(added automatically)</td><td><code>id</code>, the primary key: a unique number for every row</td></tr>
+      <tr><td>url = fields.TextField()</td><td><code>url</code>, text</td></tr>
+      <tr><td>summary = fields.TextField()</td><td><code>summary</code>, text</td></tr>
+      <tr><td>created_at = fields.DatetimeField(auto_now_add=True)</td><td><code>created_at</code>, filled in automatically when a row is created</td></tr>
+    </tbody></table></div>
+  </div></div>
+
+  <div class="step"><div class="sn">4</div><div>
+    <h3>Ask questions in SQL</h3>
+    <p>SQL is the language every relational database understands. These are read-only questions: they change nothing. End each one with a semicolon.</p>
+    <div class="cmd"><span class="lbl">psql</span><pre>SELECT * FROM textsummary;
+SELECT id, url, created_at FROM textsummary ORDER BY created_at DESC LIMIT 5;
+SELECT count(*) FROM textsummary;
+SELECT * FROM textsummary WHERE id = 1;</pre></div>
+    <p class="why">Read them as sentences. <code>SELECT</code> which columns (<code>*</code> means all), <code>FROM</code> which table, <code>WHERE</code> which rows, <code>ORDER BY</code> in what order, <code>LIMIT</code> how many. <code>count(*)</code> counts rows. If the output is too wide, type <code>\x</code> to show one column per line.</p>
+    <div class="see">The summary you created in Stage 2 is there, with the id the API gave you.</div>
+  </div></div>
+
+  <div class="step"><div class="sn">5</div><div>
+    <h3>Watch the API change the data</h3>
+    <p>Keep psql open. In the browser at <code>http://localhost:8004/docs</code>:</p>
+    <ul>
+      <li><b>POST /summaries/</b> with a new url. Re-run <code>SELECT * FROM textsummary;</code>: a new row.</li>
+      <li><b>PUT /summaries/{id}/</b> with body <code>{"url": "https://example.com", "summary": "edited by me"}</code>. Re-run the SELECT: that row's summary changed.</li>
+      <li><b>DELETE /summaries/{id}/</b>. Re-run it: the row is gone.</li>
+    </ul>
+    <p class="why">This is the full loop you traced in Stage 3: API door → crud code → the class → a row in this table. Create, read, update, delete (CRUD for short) is what most business apps do all day.</p>
+  </div></div>
+
+  <div class="step"><div class="sn">6</div><div>
+    <h3>Read the migration that made the table</h3>
+    <p>Quit psql with <code>\q</code>. In VS Code open the file in <code>project/migrations/models/</code>. Its <code>upgrade</code> section contains the SQL that created both tables:</p>
+    <div class="code-ex" data-file="project/migrations/models/0_20250421234125_init.py" data-start="6" data-lines="6–11">
+<textarea>
+        CREATE TABLE IF NOT EXISTS "textsummary" (
+    "id" SERIAL NOT NULL PRIMARY KEY,
+    "url" TEXT NOT NULL,
+    "summary" TEXT NOT NULL,
+    "created_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+</textarea>
+      <div class="cap">This ran when you typed <code>aerich upgrade</code> in Stage 2. <code>NOT NULL</code> means the column can never be empty. When a team needs a new column, they add a new migration file rather than editing this one, so every environment changes the same way, in the same order.</div>
+    </div>
+  </div></div>
+</section>
+
+<section class="station">
+  <div class="ba"><b>FDE rule:</b> on a customer's system, start read-only. <code>SELECT</code> is safe. <code>UPDATE</code>, <code>DELETE</code>, <code>INSERT</code> and <code>DROP</code> change or destroy data: never run them on a customer's production database without explicit approval, and prefer going through the app's API, which applies the business rules.</div>
+</section>
+
+<section class="station">
+  <h2>Concepts you'll meet</h2>
+  <div class="concepts">
+    <div><b>Database, table, row, column</b><p>A server holds databases; a database holds tables; a table has columns (the fields) and rows (the records). Like a workbook, sheets, columns and rows, with strict rules.</p></div>
+    <div><b>Primary key</b><p>The column that uniquely identifies each row, here <code>id</code>. Other tables point to a row by this value.</p></div>
+    <div><b>SQL</b><p>The language for asking and changing data: SELECT, WHERE, ORDER BY, LIMIT, count, and later JOIN.</p></div>
+    <div><b>ORM</b><p>Code that maps a class to a table, so <code>summary.save()</code> becomes an INSERT. You saw both sides.</p></div>
+    <div><b>Migration</b><p>A numbered file that changes the database's structure. Run in order, in every environment.</p></div>
+    <div><b>CRUD</b><p>Create, read, update, delete: POST, GET, PUT, DELETE in the API; INSERT, SELECT, UPDATE, DELETE in SQL.</p></div>
+  </div>
+</section>
+
+<section class="station">
+  <h2>Ask your AI assistant, then check it</h2>
+  <div class="w-ai"><p class="prompt">In this repo, which class defines the textsummary table, which file created the table, and which code writes a new row to it? Then write me a SQL query that lists summaries created today, newest first. Explain each part of the query.</p>
+    <ul><li>Does it name <code>models/tortoise.py</code>, the migration file and <code>crud.py</code>? Check each.</li><li>Run its query in psql. Does it work? Is it read-only (a SELECT)?</li><li>If it suggested an UPDATE or DELETE, would you run that on a customer system? (No, not without approval.)</li></ul></div>
+</section>
+
+<section class="station">
+  <h2>If something goes wrong</h2>
+  <div class="scroll"><table class="trouble"><thead><tr><th>You see</th><th>What it means and what to do</th></tr></thead><tbody>
+    <tr><td>relation "textsummary" does not exist</td><td>You're connected to the wrong database (run <code>\c web_dev</code>) or the migration never ran (Stage 2, step 2).</td></tr>
+    <tr><td>The prompt shows web_dev-# and nothing happens</td><td>You forgot the semicolon. Type <code>;</code> and press Enter.</td></tr>
+    <tr><td>role "root" does not exist</td><td>You left out <code>-U postgres</code> in step 1.</td></tr>
+    <tr><td>Output ends with (END) or a colon</td><td>It's showing long output a page at a time. Press <code>q</code> to get back.</td></tr>
+    <tr><td>The table is empty</td><td>The containers were removed with <code>down</code>. Create a summary again in <code>/docs</code>.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="station">
+  <h2>Done when</h2>
+  <ul class="check">
+    <li>You opened psql, connected to <code>web_dev</code> and listed its tables</li>
+    <li>You can match every column of <code>textsummary</code> to a line in the class and in the migration</li>
+    <li>You ran the four SELECT queries and can say what each part means</li>
+    <li>You watched POST, PUT and DELETE in the API change rows in the table</li>
+    <li>You can explain why an FDE starts read-only on customer data</li>
+  </ul>
+  <div class="ba"><b>Basics complete.</b> You can now orient yourself in a codebase, run it, follow a request through it and connect it to its data. Advanced starts with Stage 5: breaking it on purpose and fixing it with your AI tool.</div>
+</section>
+
+</main>
+<script src="../assets/engine.js"></script>
+<script src="../assets/path.js"></script>
+</body>
+</html>

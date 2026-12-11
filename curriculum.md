@@ -1,3 +1,34 @@
+# FDE Foundations Lab: the pathway (v3, confirmed)
+
+You learn in a **real repository on your own laptop, with your own AI coding tool**. The website is the map and guide beside you.
+Each stage has one page with five parts: the outcome, the steps, the concepts you'll meet (linked to the Concept Library, Labs 1–10), AI prompts, and a "done when" self-check.
+
+| Stage | You'll be able to… | What you do | Concepts you pick up along the way |
+|---|---|---|---|
+| **0. Set up** | Clone a repo and open it | Install the terminal tools, git, VS Code, Python and your AI agent | terminal, git, folders and paths |
+| **1. Orient** | Say what an app is and how it's organised | Explore a small real repo | zones, root files, entry point |
+| **2. Run it** | Start the app and call it | Install its libraries, set its config, start it, hit one endpoint | packages, environment variables, ports, HTTP |
+| **3. Read it** | Follow one request through the code | Trace route → service → model | functions, classes, JSON, routes |
+| **4. See the data** | Look inside the database | Query tables with basic SQL, read migrations | tables, keys, SQL |
+| **5. Break and fix** | Debug from logs, using AI | Fix 3 real bugs and review the AI's changes | errors, logs, diffs |
+| **6. Change it** | Add a feature with an agent | Write a spec, have the agent implement it, test it, open a pull request | branches, tests |
+| **7. Ship it** | Deploy it | Package it with Docker, deploy to a cloud host, set config per environment | containers, environments |
+| **8. Integrate** | Connect to an outside system | Use Stripe's test mode: API keys, webhooks, idempotency | external APIs, auth |
+| **9. Add AI** | Put an LLM or agent into the app | Add an LLM call, tool calling, a simple agent | LLM APIs, agents |
+| **10. Repeat, unfamiliar** | Do stages 1–5 in a new language | Work through a Java or Go repo | proof the skills carry over |
+
+**Levels:** Basics = stages 0–4 · Advanced = stages 5–8 · Expert = stage 9 onwards, with the payments operations agent as the capstone.
+
+**Practice repos**, all real and frozen at fixed versions in `data/repos/`, with expert notes on each folder:
+- `testdrivenio/fastapi-tdd-docker`
+- `stripe-samples/accept-a-payment`
+- `fastapi/full-stack-fastapi-template`
+- `gothinkster/spring-boot-realworld-example-app`
+
+---
+
+*Everything below is the earlier topic inventory (v2). It's kept as a reference list of what each stage covers.*
+
 # FDE Foundations Lab: curriculum v2 (for approval)
 
 An engineering playground that takes a business analyst who has never coded to **forward deployed engineer (FDE)**, not software engineer.

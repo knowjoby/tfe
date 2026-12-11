@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stage 3: Read it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-stage="3">
+<header class="top"><div class="in">
+  <h1>Stage 3: Read it by following one request</h1>
+  <p class="mission">You don't read a codebase top to bottom. You pick one thing the app does and follow it through the files. In Stage 2 you created a summary with POST /summaries/. Now you'll see exactly which code ran.</p>
+  <div class="outcome"><b>By the end:</b> you can trace a request from the door to the database and back, naming each file and what it does.</div>
+  <div class="meta"><span>About 60 minutes</span><span>Keep the app running from Stage 2</span></div>
+</div></header>
+<main>
+
+<section class="station">
+  <h2>The route you'll follow</h2>
+  <ol class="flow">
+    <li><b>main.py</b> plugs the summaries doors in at <code>/summaries</code></li>
+    <li><b>api/summaries.py</b>: the door for POST /summaries/</li>
+    <li><b>models/pydantic.py</b>: checks the incoming data against the contract</li>
+    <li><b>api/crud.py</b>: creates the record</li>
+    <li><b>models/tortoise.py</b>: the class that is the database table</li>
+    <li><b>summarizer.py</b>: background job that fetches the web page</li>
+    <li>Back in <b>api/summaries.py</b>: the reply, status 201</li>
+  </ol>
+  <p class="why">This route shape (door → contract → logic → data) is the same in almost every backend, in every language. Only the file names change.</p>
+</section>
+
+<section class="station">
+  <h2>Steps</h2>
+
+  <div class="step"><div class="sn">1</div><div>
+    <h3>Start at the entry point</h3>
+    <p>In <code>project/app/main.py</code>, line 14–15 plugs in the summaries routes with <code>prefix="/summaries"</code>. Every door in that file now starts with <code>/summaries</code>. In VS Code, hold <b>Cmd</b> and click <code>summaries</code> on line 5 to jump to the file. That jump, "go to definition", is your main navigation tool.</p>
+  </div></div>
+
+  <div class="step"><div class="sn">2</div><div>
+    <h3>Find the door</h3>
+    <div class="code-ex" data-file="project/app/api/summaries.py" data-start="32" data-lines="32–41" data-mark="32,36,38,40">
+<textarea>
+@router.post("/", response_model=SummaryResponseSchema, status_code=201)
+async def create_summary(
+    payload: SummaryPayloadSchema, background_tasks: BackgroundTasks
+) -> SummaryResponseSchema:
+    summary_id = await crud.post(payload)
+
+    background_tasks.add_task(generate_summary, summary_id, str(payload.url))
+
+    response_object = {"id": summary_id, "url": payload.url}
+    return response_object
+</textarea>
+      <div class="cap"><b>Line 32</b> is a decorator: the <code>@</code> line says "this function answers POST requests at this path, and replies 201". <b>Line 33</b> defines the function. <b>Line 36</b> hands the work to <code>crud.post</code>. <b>Line 38</b> schedules the page fetch to run after replying. <b>Line 40</b> builds the reply as a dictionary, which becomes JSON.</div>
+    </div>
+    <p class="why"><code>async</code> and <code>await</code> mean "this can wait for slow things, like the database, without blocking other requests". When reading, you can mostly ignore them.</p>
+  </div></div>
+
+  <div class="step"><div class="sn">3</div><div>
+    <h3>See the contract</h3>
+    <p>Line 34 says the incoming data must match <code>SummaryPayloadSchema</code>. Cmd-click it:</p>
+    <div class="code-ex" data-file="project/app/models/pydantic.py" data-start="4" data-lines="4–5" data-mark="5">
+<textarea>
+class SummaryPayloadSchema(BaseModel):
+    url: AnyHttpUrl
+</textarea>
+      <div class="cap">The request must contain a <code>url</code> that is a real http or https address. If it doesn't, FastAPI rejects it with <b>422</b> before line 36 ever runs. This is the API's contract, like a field rule in a requirements document.</div>
+    </div>
+  </div></div>
+
+  <div class="step"><div class="sn">4</div><div>
+    <h3>Follow it into the data code</h3>
+    <div class="code-ex" data-file="project/app/api/crud.py" data-start="23" data-lines="23–26" data-mark="24,25,26">
+<textarea>
+async def post(payload: SummaryPayloadSchema) -> int:
+    summary = TextSummary(url=payload.url, summary="")
+    await summary.save()
+    return summary.id
+</textarea>
+      <div class="cap"><b>Line 24</b> creates an <b>object</b> from the <code>TextSummary</code> class: one new record in memory. <b>Line 25</b> saves it, which writes a row to the database. <b>Line 26</b> hands back the new row's id, which became the <code>id</code> you saw in Stage 2.</div>
+    </div>
+  </div></div>
+
+  <div class="step"><div class="sn">5</div><div>
+    <h3>Meet the class that is a table</h3>
+    <div class="code-ex" data-file="project/app/models/tortoise.py" data-start="5" data-lines="5–8" data-mark="5,6,7,8">
+<textarea>
+class TextSummary(models.Model):
+    url = fields.TextField()
+    summary = fields.TextField()
+    created_at = fields.DatetimeField(auto_now_add=True)
+</textarea>
+      <div class="cap">A <b>class</b> is a template; each object made from it is one record. With an ORM, this class <b>is</b> the database table: each field becomes a column. You'll see the matching table in Stage 4.</div>
+    </div>
+    <div class="ba"><b>As a BA:</b> this is an entity from your data model ("Text summary: url, summary, created date"), written so the code and the database both understand it.</div>
+  </div></div>
+
+  <div class="step"><div class="sn">6</div><div>
+    <h3>Notice the integration</h3>
+    <p>Line 38 scheduled <code>generate_summary</code>. Cmd-click it to open <code>project/app/summarizer.py</code>. It downloads the web page, extracts a summary, and updates the same row. This is the part that talks to the outside world, so it's where failures you can't control happen (a slow site, a blocked page). That's why the app replies first and does this afterwards.</p>
+  </div></div>
+
+  <div class="step"><div class="sn">7</div><div>
+    <h3>Now trace one yourself: GET /summaries/{id}/</h3>
+    <p>Without help, follow <code>read_summary</code> in <code>summaries.py</code> (it starts at line 18) into <code>crud.get</code>. Then prove your understanding in <code>/docs</code>:</p>
+    <ul>
+      <li>An id that exists returns 200 and the record. Which line returns it?</li>
+      <li>Id <code>999</code> returns 404. Which line raises that, and why?</li>
+      <li>Id <code>0</code> returns 422. Look at <code>gt=0</code> on line 19: what rule is that?</li>
+    </ul>
+  </div></div>
+
+  <div class="step"><div class="sn">8</div><div>
+    <h3>Read the tests as a specification</h3>
+    <p>Tests say what the code must do, in code. Open <code>project/tests/test_summaries.py</code>:</p>
+    <div class="code-ex" data-file="project/tests/test_summaries.py" data-start="22" data-lines="22–24" data-mark="23,24">
+<textarea>
+def test_create_summaries_invalid_json(test_app):
+    response = test_app.post("/summaries/", data=json.dumps({}))
+    assert response.status_code == 422
+</textarea>
+      <div class="cap">Read it as an acceptance criterion: "When I send POST /summaries/ with no url, I get 422." <code>assert</code> means "this must be true, or the test fails".</div>
+    </div>
+    <p>Run the whole test suite, exactly as the team's CI pipeline does:</p>
+    <div class="cmd"><span class="lbl">Terminal</span><pre>docker compose exec web python -m pytest</pre></div>
+    <div class="see">A line of dots and a final summary saying how many tests <b>passed</b>.</div>
+  </div></div>
+</section>
+
+<section class="station">
+  <h2>Concepts you'll meet</h2>
+  <div class="concepts">
+    <div><b>Function</b><p>A named step with inputs and an output: <code>def</code>, parameters, <code>return</code>. <a href="../labs/l1-09.html">Concept Library: functions</a></p></div>
+    <div><b>Class and object</b><p>A class is a template (TextSummary); an object is one record made from it.</p></div>
+    <div><b>Decorator</b><p>An <code>@</code> line above a function that registers it with the framework, e.g. as the answer to POST /summaries/.</p></div>
+    <div><b>Dictionary</b><p>Named values in braces, like the reply on line 40. <a href="../labs/l1-08.html">Concept Library: dictionaries and JSON</a></p></div>
+    <div><b>Call chain</b><p>Functions calling functions, each waiting for the next. <a href="../labs/l1-10.html">Concept Library: the call stack</a></p></div>
+    <div><b>Validation</b><p>Checking incoming data against rules before using it. Failed checks return 422. <a href="../labs/l1-04.html">Concept Library: types</a></p></div>
+  </div>
+</section>
+
+<section class="station">
+  <h2>Ask your AI assistant, then check it</h2>
+  <div class="w-ai"><p class="prompt">Trace POST /summaries/ through this repo. List each file and function in the order they run, with line numbers, and say what data is passed from one to the next. Then do the same for GET /summaries/{id}/ when the id does not exist.</p>
+    <ul><li>Does its order match the route on this page and your own trace?</li><li>Are the line numbers right? Open two of them.</li><li>Did it mention the background job running after the reply? Many answers miss it.</li></ul></div>
+</section>
+
+<section class="station">
+  <h2>If something goes wrong</h2>
+  <div class="scroll"><table class="trouble"><thead><tr><th>You see</th><th>What it means and what to do</th></tr></thead><tbody>
+    <tr><td>Cmd-click does nothing in VS Code</td><td>Install the <b>Python</b> extension (by Microsoft) from the Extensions panel. Without it, VS Code can't follow Python code.</td></tr>
+    <tr><td>Tests fail with a database connection error</td><td>The containers aren't running. <code>docker compose start</code>, then try again.</td></tr>
+    <tr><td>I'm lost in the code</td><td>Go back to the route list at the top of this page and find just the next file. Following one request is the whole skill.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="station">
+  <h2>Done when</h2>
+  <ul class="check">
+    <li>You can list the files POST /summaries/ passes through, in order, from memory</li>
+    <li>You can explain what line 32 (the decorator) and line 24 (creating an object) do</li>
+    <li>You traced GET /summaries/{id}/ yourself and predicted the 200, 404 and 422 cases</li>
+    <li>You ran the tests and saw them pass</li>
+    <li>You checked your AI assistant's trace against the code</li>
+  </ul>
+</section>
+
+</main>
+<script src="../assets/engine.js"></script>
+<script src="../assets/path.js"></script>
+</body>
+</html>

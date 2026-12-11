@@ -1,13 +1,17 @@
 # FDE Foundations Lab
 
-An interactive engineering playground that takes a business analyst who has never written code towards **forward deployed engineering**.
-Every lab is a small, live piece of PayOps, a payments operations app. You read it, run real Python in your browser, break it, fix it, and then explain it to an engineer and to a customer.
+A step-by-step pathway that takes a business analyst who has never written code towards **forward deployed engineering**: working confidently inside codebases someone else wrote.
 
-**Open the lab:** https://knowjoby.github.io/towards-forward-engineer/
+**Open it:** https://knowjoby.github.io/towards-forward-engineer/
 
-- `curriculum.md`: the full three-level curriculum (beginner, practitioner, FDE)
-- `labs/`: one HTML page per lab
-- `assets/engine.js`: the shared engine (Python via Pyodide, plus the interactive widgets)
-- `AUTHORING.md`: how to write a new lab
+The work happens in a real open-source repository on your own laptop, with your own AI coding tool. This site is the map beside you: each stage has one outcome, short steps, the concepts you'll meet, AI prompts to try (and check), and a "done when" checklist.
 
-There is no build step and no server. Progress and notes are saved only in your browser.
+- `path/`: one page per pathway stage (Basics: stages 0–4 are ready)
+- `labs/`: the Concept Library, short hands-on lessons with Python running in the browser
+- `data/repos/`: frozen file lists of the practice repositories, plus expert notes on each folder
+- `tools/snapshot.py`: refreshes a frozen file list from GitHub
+- `assets/`: shared styles, the lab engine (`engine.js`) and the pathway helpers (`path.js`)
+- `curriculum.md`: the full pathway and topic inventory
+- `AUTHORING.md`: how to write a new Concept Library lab
+
+There is no build step and no server. Progress is saved only in your browser.

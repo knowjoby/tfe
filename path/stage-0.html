@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stage 0: Set up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-stage="0">
+<header class="top"><div class="in">
+  <h1>Stage 0: Set up your workbench</h1>
+  <p class="mission">Before you can read a customer's code, you need the same tools every engineer has: a terminal, git, an editor, Docker and your AI assistant.</p>
+  <div class="outcome"><b>By the end:</b> a real repository is cloned on your Mac and open in your editor.</div>
+  <div class="meta"><span>About 60–90 minutes, mostly downloads</span><span>Written for a Mac</span></div>
+</div></header>
+<main>
+
+<section class="station">
+  <h2>Steps</h2>
+
+  <div class="step"><div class="sn">1</div><div>
+    <h3>Open the terminal and find your way around</h3>
+    <p>The terminal is a window where you type commands instead of clicking. Press <b>Cmd + Space</b>, type <b>Terminal</b>, press Enter. Then type each line below and press Enter after it.</p>
+    <div class="cmd"><span class="lbl">Terminal</span><pre>pwd
+ls
+mkdir -p ~/code
+cd ~/code
+pwd</pre></div>
+    <p class="why"><code>pwd</code> prints which folder you're in. <code>ls</code> lists what's in it. <code>mkdir -p ~/code</code> makes a folder called code in your home folder (<code>~</code> means home). <code>cd</code> moves you into a folder.</p>
+    <div class="see">You should see your position change to something like <code>/Users/yourname/code</code>.</div>
+  </div></div>
+
+  <div class="step"><div class="sn">2</div><div>
+    <h3>Install Homebrew, the Mac's installer for developer tools</h3>
+    <p>Homebrew installs the other tools with one command each. This is the official install line from <a href="https://brew.sh" target="_blank" rel="noopener">brew.sh</a>. It asks for your Mac password; typing shows nothing, that's normal.</p>
+    <div class="cmd"><span class="lbl">Terminal</span><pre>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</pre></div>
+    <p><b>Important:</b> at the end it prints <b>"Next steps"</b> with two or three lines to copy and run. Run them, then close and reopen the terminal and check:</p>
+    <div class="cmd"><span class="lbl">Terminal</span><pre>brew --version</pre></div>
+  </div></div>
+
+  <div class="step"><div class="sn">3</div><div>
+    <h3>Set up git, the tool that downloads and tracks code</h3>
+    <p>Git keeps the full history of a codebase. If your Mac asks to install "command line developer tools", say yes and wait. Then tell git who you are (use your own name and email):</p>
+    <div class="cmd"><span class="lbl">Terminal</span><pre>git --version
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"</pre></div>
+  </div></div>
+
+  <div class="step"><div class="sn">4</div><div>
+    <h3>Install VS Code, your editor</h3>
+    <div class="cmd"><span class="lbl">Terminal</span><pre>brew install --cask visual-studio-code</pre></div>
+    <p>Open VS Code, press <b>Cmd + Shift + P</b>, type <b>Shell Command: Install 'code' command in PATH</b> and press Enter. This lets you open any folder from the terminal. Check it:</p>
+    <div class="cmd"><span class="lbl">Terminal</span><pre>code --version</pre></div>
+  </div></div>
+
+  <div class="step"><div class="sn">5</div><div>
+    <h3>Install Docker Desktop, which runs apps in sealed boxes</h3>
+    <p>Most real projects need a database and other services. Docker starts all of them for you in containers: sealed boxes with everything the app needs inside, so you don't install a database by hand. This download is large.</p>
+    <div class="cmd"><span class="lbl">Terminal</span><pre>brew install --cask docker-desktop</pre></div>
+    <p>Open <b>Docker</b> from Applications, accept the terms, and wait until it says it's running. Then check:</p>
+    <div class="cmd"><span class="lbl">Terminal</span><pre>docker --version
+docker compose version</pre></div>
+  </div></div>
+
+  <div class="step"><div class="sn">6</div><div>
+    <h3>Install Python</h3>
+    <p>The practice app brings its own Python inside Docker, but you'll want Python on your Mac for small experiments and the Concept Library.</p>
+    <div class="cmd"><span class="lbl">Terminal</span><pre>brew install python
+python3 --version</pre></div>
+  </div></div>
+
+  <div class="step"><div class="sn">7</div><div>
+    <h3>Set up your AI coding assistant</h3>
+    <p>Pick the one you use and follow its official setup: <a href="https://github.com/features/copilot" target="_blank" rel="noopener">GitHub Copilot</a> (an extension inside VS Code), <a href="https://www.anthropic.com/claude-code" target="_blank" rel="noopener">Claude Code</a> (runs in the terminal) or <a href="https://factory.ai" target="_blank" rel="noopener">Factory Droid</a>. You'll use it from Stage 1 onwards, always with the habit: <b>ask it to explain, then check what it says against the files</b>.</p>
+  </div></div>
+
+  <div class="step"><div class="sn">8</div><div>
+    <h3>Clone your first real repository</h3>
+    <p>"Cloning" downloads a full copy of a repository, with its history. This is the small, real Python app you'll use for Stages 1 to 4. The <code>git checkout</code> line freezes it at the exact version these guides describe, so nothing moves under your feet.</p>
+    <div class="cmd"><span class="lbl">Terminal</span><pre>cd ~/code
+git clone https://github.com/testdrivenio/fastapi-tdd-docker.git
+cd fastapi-tdd-docker
+git checkout 16433b6621e9afd801de8eba9738a6bfefb1f601
+code .</pre></div>
+    <div class="see">Git prints a warning about a <b>"detached HEAD"</b>. That's expected: it just means you're looking at a fixed point in history rather than the latest version. VS Code then opens with the project's folders on the left.</div>
+  </div></div>
+</section>
+
+<section class="station">
+  <h2>Concepts you'll meet</h2>
+  <div class="concepts">
+    <div><b>Terminal and commands</b><p>Typing instructions to your computer. Every command is a program name plus details, like <code>git clone &lt;address&gt;</code>.</p></div>
+    <div><b>Folder and path</b><p>A path is a folder's address, like <code>~/code/fastapi-tdd-docker</code>. Most "file not found" errors are a wrong path or the wrong current folder.</p></div>
+    <div><b>Repository (repo)</b><p>A project folder tracked by git: all the files plus the history of every change.</p></div>
+    <div><b>Commit</b><p>One saved change in the history, with an ID like <code>16433b6</code>. You checked out one specific commit.</p></div>
+    <div><b>Package manager</b><p>A tool that installs software for you. Homebrew does it for your Mac; every programming language has its own (you'll meet <code>pip</code> for Python in Stage 1).</p></div>
+    <div><b>Container</b><p>A sealed box running one part of an app, such as the web app or its database. Docker runs them. More in Stage 2.</p></div>
+  </div>
+</section>
+
+<section class="station">
+  <h2>Ask your AI assistant</h2>
+  <div class="w-ai"><p class="prompt">I'm a business analyst who has never coded. I just ran these commands: pwd, ls, mkdir -p ~/code, cd ~/code, git clone &lt;address&gt;, git checkout &lt;commit id&gt;. Explain in plain English what each one did, and what "detached HEAD" means. Keep it short.</p>
+    <ul><li>Does its explanation of each command match what you saw happen?</li><li>Did it say "detached HEAD" is harmless here? If it tells you to fix it, it misunderstood.</li></ul></div>
+</section>
+
+<section class="station">
+  <h2>If something goes wrong</h2>
+  <div class="scroll"><table class="trouble"><thead><tr><th>You see</th><th>What it means and what to do</th></tr></thead><tbody>
+    <tr><td>zsh: command not found: brew</td><td>Homebrew is installed but your terminal can't find it. Run the "Next steps" lines Homebrew printed, then open a new terminal window.</td></tr>
+    <tr><td>xcrun: error: invalid active developer path</td><td>Apple's developer tools are missing. Run <code>xcode-select --install</code> and follow the prompt.</td></tr>
+    <tr><td>zsh: command not found: code</td><td>Repeat the "Shell Command: Install 'code' command in PATH" step inside VS Code, then open a new terminal.</td></tr>
+    <tr><td>Cannot connect to the Docker daemon</td><td>Docker Desktop isn't running. Open it from Applications and wait until it says it's running.</td></tr>
+    <tr><td>fatal: destination path 'fastapi-tdd-docker' already exists</td><td>You cloned it before. Just <code>cd fastapi-tdd-docker</code> and carry on.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="station">
+  <h2>Done when</h2>
+  <ul class="check">
+    <li><code>brew --version</code>, <code>git --version</code>, <code>code --version</code> and <code>docker compose version</code> all print a version</li>
+    <li>Your AI assistant is installed and answers a question</li>
+    <li>The repository is cloned in <code>~/code/fastapi-tdd-docker</code> and open in VS Code</li>
+    <li>You can explain what <code>pwd</code>, <code>ls</code> and <code>cd</code> do</li>
+  </ul>
+</section>
+
+</main>
+<script src="../assets/engine.js"></script>
+<script src="../assets/path.js"></script>
+</body>
+</html>
