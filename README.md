@@ -2,7 +2,7 @@
 
 A step-by-step pathway that takes a business analyst who has never written code towards **forward deployed engineering**: working confidently inside codebases someone else wrote.
 
-**Open it:** https://knowjoby.github.io/towards-forward-engineer/
+**Open it:** https://knowjoby.github.io/tfe/
 
 The work happens in a real open-source repository, on your own laptop or in GitHub Codespaces, with your own AI coding tool. This site is the map beside you: each stage has one outcome, short steps, the concepts you'll meet, AI prompts to try (and check), and a "done when" checklist.
 
