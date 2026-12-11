@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 5: Reading your first error</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lab="l1-05">
+<header class="top"><div class="in">
+  <h1>Reading your first error</h1>
+  <p class="mission">An error isn't a failure, it's a report. Python tells you what went wrong and exactly where. Learn to read it from the bottom up and most errors take a minute, not an hour.</p>
+</div></header>
+<main>
+
+<section class="station">
+  <h2><span class="n">1</span>Anatomy of an error report</h2>
+  <p class="lead">This is a <b>traceback</b>: the error report Python prints when it stops. Click each line, starting with the last one.</p>
+  <div class="w-read" data-file="error report">
+<textarea>
+Traceback (most recent call last):
+  File "payops/fees.py", line 4, in <module>
+    fee = amount * 0.029
+TypeError: can't multiply sequence by non-int of type 'float'
+</textarea>
+<script type="application/json">{
+"1": "The heading. It only says \"here comes a report\". Skip it.",
+"2": "<b>Where</b>: the file, the line number (4), and the part of the program. <code>&lt;module&gt;</code> just means \"the main file, not inside a function\".",
+"3": "The actual line of code that failed, copied from the file so you don't have to go and look.",
+"4": "<b>Read this first.</b> The error type (<code>TypeError</code>) and a short message. Here: you tried to multiply text by a decimal. <code>amount</code> must be text, not a number."
+}</script>
+  </div>
+  <div class="ba"><b>The rule:</b> read from the bottom up. Last line = <b>what</b> went wrong. The line above = <b>where</b>. Everything else can wait.</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">2</span>It runs until the bad line</h2>
+  <p class="lead">A <b>runtime error</b> happens while the program is running. Everything before the bad line has already happened.</p>
+  <div class="w-quiz" data-correct="1" data-options="Nothing at all|Two lines, then the error|All three lines, then the error" data-why="Python only finds this problem when it reaches line 4. Lines 1 to 3 have already run by then.|Yes. Lines 1 and 3 print, line 4 crashes, and line 5 never runs. The output stops just before the problem.|Line 5 never runs: Python stops at the first error.">The program below fails on line 4. Before you run it: how much output appears?</div>
+  <div class="w-run" data-file="payops/fees.py">
+<textarea>
+print("Loading payment TXN-1042")
+amount = "84.20"
+print("Amount:", amount)
+fee = amount * 0.029
+print("Fee:", fee)
+</textarea>
+  </div>
+  <p class="small">Now fix it yourself: change line 2 to <code>amount = 84.20</code> (no quotes) and run again.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">3</span>A syntax error stops everything</h2>
+  <p class="lead">A <b>syntax error</b> means Python couldn't even read the file, like a sentence with a missing bracket. It checks the whole file before running line 1.</p>
+  <div class="w-predict" data-file="payops/fees.py" data-options="Loading payment TXN-1042|Loading payment TXN-1042\nFee: 2.74|SyntaxError">
+<textarea>
+print("Loading payment TXN-1042")
+amount = 84.20
+fee = round(amount * 0.029 + 0.30, 2)
+print("Fee:", fee
+print("Done")
+</textarea>
+    <p class="q">Line 4 is missing its closing bracket. What appears?</p>
+    <div class="explain">Nothing prints, not even line 1. Python reads the whole file first, finds it can't make sense of it, and refuses to start. Watch the line number: sometimes it points at the line <i>after</i> the real mistake, because that's where Python realised the bracket was never closed. Always look one line up too.</div>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">4</span>Error decoder gallery</h2>
+  <p class="lead">Six errors you will see every week. Each one is broken on purpose. Run it, read the last line, read the plain-English decoder, then fix it.</p>
+  <h3>NameError: a name Python has never seen</h3>
+  <div class="w-run" data-file="payops/merchant.py">
+<textarea>
+merchant_name = "Corner Coffee"
+print("Merchant:", merchant_nme)
+</textarea>
+  </div>
+  <h3>TypeError: the wrong kind of value</h3>
+  <div class="w-run" data-file="payops/fees.py">
+<textarea>
+fee = 2.74
+print("Fee: " + fee)
+</textarea>
+  </div>
+  <h3>KeyError: a field that isn't there</h3>
+  <p class="small">A preview: <code>payment</code> is a <b>dictionary</b>, a set of named fields. You'll meet them properly in Lab 8.</p>
+  <div class="w-run" data-file="payops/payment.py">
+<textarea>
+payment = {"amount": 84.20, "currency": "GBP"}
+print(payment["currency"])
+print(payment["amout"])
+</textarea>
+  </div>
+  <h3>AttributeError: asking None to do something</h3>
+  <div class="w-run" data-file="payops/declines.py">
+<textarea>
+decline_code = None
+print("Checking decline code...")
+print(decline_code.upper())
+</textarea>
+  </div>
+  <h3>ZeroDivisionError: dividing by zero</h3>
+  <div class="w-run" data-file="payops/report.py">
+<textarea>
+total_fees = 0.00
+transaction_count = 0
+print("Average fee:", total_fees / transaction_count)
+</textarea>
+  </div>
+  <h3>SyntaxError: a missing colon</h3>
+  <p class="small">A preview: <code>if</code> lines must end with <code>:</code>. You'll write them in Lab 6.</p>
+  <div class="w-run" data-file="payops/rules.py">
+<textarea>
+amount = 7200
+if amount > 5000
+    print("Send to review")
+</textarea>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">5</span>Spot the bug</h2>
+  <p class="lead">This script crashes partway through. Use the report: the last line says what, the line above says where. Click that line, then fix it.</p>
+  <div class="w-bug" data-file="payops/merchant.py" data-line="5" data-expect="Checking TXN-1042\nMerchant: CORNER COFFEE\nAmount: 84.2" data-hints="Two lines printed, so the problem is after them. Read the last line of the report.|It's an AttributeError: text was asked to do something it doesn't know. Look at what comes after the dot on line 5.|The text action is spelled upper, not uper. Line 5 should be: label = merchant.upper()">
+<textarea>
+txn_id = "TXN-1042"
+merchant = "corner coffee"
+amount = 84.20
+print("Checking", txn_id)
+label = merchant.uper()
+print("Merchant:", label)
+print("Amount:", amount)
+</textarea>
+<textarea class="fix">
+txn_id = "TXN-1042"
+merchant = "corner coffee"
+amount = 84.20
+print("Checking", txn_id)
+label = merchant.upper()
+print("Merchant:", label)
+print("Amount:", amount)
+</textarea>
+    <p class="q">The merchant label should print in capitals. Find and fix the crashing line.</p>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">6</span>Quick check</h2>
+  <div class="w-quiz" data-correct="2" data-options="Traceback (most recent call last):|File &quot;settle.py&quot;, line 31, in &lt;module&gt;|KeyError: 'merchant_id'" data-why="That line is the same on every error. It tells you nothing.|That's the where. Useful, but second. First you want to know what went wrong.|Yes. Start at the bottom: the data has no field called merchant_id. Now you know to check the customer's file for that column, maybe spelled merchantId or missing entirely.">A customer pastes this into a ticket. Which line do you read first?<pre class="mono">Traceback (most recent call last):
+  File "settle.py", line 31, in &lt;module&gt;
+    merchant = row["merchant_id"]
+KeyError: 'merchant_id'</pre></div>
+  <p class="lead">Other languages print the same report, but upside down: in JavaScript and Java the <b>what</b> comes first and the <b>where</b> lines follow. Hover to match them.</p>
+  <div class="w-lens">
+<pre data-lang="Python">
+Traceback (most recent call last):
+  ⟦2|File "declines.py", line 3, in &lt;module>⟧
+    print(decline_code.upper())
+⟦1|AttributeError: 'NoneType' object has no attribute 'upper'⟧
+</pre>
+<pre data-lang="JavaScript">
+⟦1|TypeError: Cannot read properties of null (reading 'toUpperCase')⟧
+    ⟦2|at declines.js:3:26⟧
+</pre>
+<pre data-lang="Java">
+⟦1|Exception in thread "main" java.lang.NullPointerException⟧
+    ⟦2|at Declines.main(Declines.java:3)⟧
+</pre>
+<ul class="legend"><li data-k="1">what went wrong: read first</li><li data-k="2">where: file and line 3</li></ul>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">7</span>Use your AI tool on it</h2>
+  <p class="lead">Give the AI the whole report and the file. A screenshot of the last line alone makes it guess.</p>
+  <div class="w-ai">
+    <p class="prompt">Here is the full error report and the file it came from. First, explain in plain English what went wrong and on which line, and why that value was wrong at that moment. Only then propose the smallest fix, and tell me how to check it worked.</p>
+    <ul><li>Did you paste the full traceback, not just the last line?</li><li>Did it explain the cause before showing a fix?</li><li>Does the line it blames match the line number in the report?</li><li>Is the fix small, or did it rewrite things that weren't broken?</li></ul>
+  </div>
+  <div class="ba"><b>FDE reality:</b> customers send screenshots of errors, often cropped. Reading them is a core skill: ask for the full report, find the last line, find the where, and you can usually name the problem before you open the code.</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">8</span>Explain it back</h2>
+  <p class="lead">Two sentences each. If you can say it simply, you understand it.</p>
+  <div class="w-explain"></div>
+  <div class="w-done"></div>
+</section>
+
+</main>
+<script src="../assets/engine.js"></script>
+</body>
+</html>

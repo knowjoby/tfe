@@ -337,7 +337,7 @@ function wBug(w) {
       ln.classList.add('bad'); stage = 3; setPill(3);
       say('ok', `<b>Yes, line ${bad}.</b> Now fix it in the editor below and press <b>Check my fix</b>.`);
       ed = editor(src); area.appendChild(ed); run.textContent = 'Check my fix'; ed.addEventListener('run', () => run.click());
-    } else { ln.classList.add('sel'); say('no', `Line ${ln.dataset.n} is fine. Look again: the error report names a line number.`); }
+    } else { ln.classList.add('sel'); say('no', `Not line ${ln.dataset.n}. The error report shows where the program stopped, but the real cause can be earlier, in a line that fed it a wrong value. Ask for a hint if you are stuck.`); }
   });
   hint.onclick = () => {
     if (nh < hints.length) { if (!nh) fb.after(hl_); hl_.appendChild(el('li', null, hints[nh++])); hint.textContent = nh < hints.length ? 'Another hint' : fix ? 'Show the answer' : 'No more hints'; }

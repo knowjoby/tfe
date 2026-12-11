@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 7: Lists and loops: screen a batch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lab="l1-07">
+<header class="top"><div class="in">
+  <h1>Lists and loops: screen a batch</h1>
+  <p class="mission">One payment is one value. A day of payments is a batch. Your skill: hold many values in a list, then apply one fraud rule to every one of them with a loop.</p>
+</div></header>
+<main>
+
+<section class="station">
+  <h2><span class="n">1</span>Meet a list</h2>
+  <p class="lead">A <b>list</b> holds many values in order, inside square brackets. Each value sits at a numbered <b>position</b>, and positions start at 0, not 1. Click each line.</p>
+  <div class="w-read" data-file="payops/batch.py">
+<textarea>
+# batch.py: one batch of payment amounts to screen
+
+amounts = [120, 7400, 56, 5200, 980]
+
+print(len(amounts))
+print(amounts[0])
+print(amounts[1])
+
+amounts.append(15000)
+print(len(amounts))
+print(sum(amounts))
+</textarea>
+<script type="application/json">{
+"1": "A comment: a note for humans. Python skips it.",
+"3": "Create a <b>list</b> called amounts holding five payment amounts, in this order. Commas separate the items.",
+"5": "<code>len()</code> counts the items in a list. Prints <b>5</b>.",
+"6": "Read the item at <b>position 0</b>: the first one. Prints <b>120</b>.",
+"7": "Position 1 is the <b>second</b> item. Prints <b>7400</b>. Counting from 0 feels odd at first; everyone gets used to it.",
+"9": "<code>.append()</code> adds one item to the end of the list. The list now has six amounts.",
+"10": "Count again. Prints <b>6</b>.",
+"11": "<code>sum()</code> adds up every number in the list. Prints <b>28756</b>."
+}</script>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">2</span>Watch the loop</h2>
+  <p class="lead">A <b>for loop</b> runs the same indented block once per item. Each pass, the name <code>amount</code> holds the next item. Press Next line and watch <code>amount</code> change in memory.</p>
+  <div class="w-step" data-file="payops/screen.py">
+<textarea>
+amounts = [120, 7400, 56, 5200, 980]
+flagged = 0
+total = 0
+
+for amount in amounts:
+    if amount > 5000:
+        flagged = flagged + 1
+        total = total + amount
+
+print("Flagged:", flagged)
+print("Total:", total)
+</textarea>
+  </div>
+  <p class="small">Notice: line 5 is visited once per item, plus once more to find the list is finished. Lines 7 and 8 only run when the rule on line 6 is true.</p>
+  <div class="ba"><b>As a BA:</b> a loop is "for each row in the report, apply the rule". You have written that sentence in requirements a hundred times. Here it is, word for word.</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">3</span>Predict the count and total</h2>
+  <p class="lead">A new batch, same rule. Look closely at the first amount.</p>
+  <div class="w-predict" data-file="payops/screen.py" data-options="Flagged: 3 Total: 22501|Flagged: 2 Total: 17501|Flagged: 2 Total: 12500">
+<textarea>
+amounts = [5000, 820, 12500, 5001, 40]
+flagged = 0
+total = 0
+
+for amount in amounts:
+    if amount > 5000:
+        flagged = flagged + 1
+        total = total + amount
+
+print("Flagged:", flagged, "Total:", total)
+</textarea>
+    <p class="q">What will this print?</p>
+    <div class="explain">5000 is not <i>over</i> 5000, so it is not flagged. Only 12500 and 5001 pass the rule: 2 payments, 17501 in total. "Over" versus "at or over" (<code>&gt;</code> versus <code>&gt;=</code>) is exactly the question to ask a customer before you build their rule.</div>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">4</span>Change it and run it</h2>
+  <p class="lead">Here the loop collects flagged amounts into a second list. Try: change <code>5000</code> to <code>500</code>. Add a sixth amount. Then change <code>amounts[4]</code> to <code>amounts[5]</code> on the old list and read the error.</p>
+  <div class="w-run" data-file="payops/screen.py">
+<textarea>
+amounts = [120, 7400, 56, 5200, 980]
+flagged = []
+
+for amount in amounts:
+    if amount > 5000:
+        flagged.append(amount)
+
+print("Flagged:", flagged)
+print("Count:", len(flagged))
+print("Total:", sum(flagged))
+print("Last in batch:", amounts[4])
+</textarea>
+  </div>
+  <p class="small">Five items live at positions 0 to 4. Asking for position 5 gives an <b>IndexError</b>: "that position does not exist".</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">5</span>Same idea, other languages</h2>
+  <p class="lead">Every language has lists and loops. Hover a coloured part to see its match.</p>
+  <div class="w-lens">
+<pre data-lang="Python">
+⟦1|amounts = [120, 7400, 5200]⟧
+total = 0
+⟦2|for amount in amounts:⟧
+    ⟦3|if amount > 5000:⟧
+        ⟦4|total = total + amount⟧
+⟦5|print(len(amounts))⟧
+</pre>
+<pre data-lang="JavaScript">
+⟦1|const amounts = [120, 7400, 5200];⟧
+let total = 0;
+⟦2|for (const amount of amounts) {⟧
+  ⟦3|if (amount > 5000) {⟧
+    ⟦4|total = total + amount;⟧
+  }
+}
+⟦5|console.log(amounts.length);⟧
+</pre>
+<pre data-lang="Java">
+public class Screen {
+  public static void main(String[] args) {
+    ⟦1|int[] amounts = {120, 7400, 5200};⟧
+    int total = 0;
+    ⟦2|for (int amount : amounts) {⟧
+      ⟦3|if (amount > 5000) {⟧
+        ⟦4|total = total + amount;⟧
+      }
+    }
+    ⟦5|System.out.println(amounts.length);⟧
+  }
+}
+</pre>
+<ul class="legend"><li data-k="1">a list of amounts</li><li data-k="2">for each amount in the list</li><li data-k="3">the rule</li><li data-k="4">add to the running total</li><li data-k="5">count the items</li></ul>
+  </div>
+  <p class="small">Python marks the loop's block with indentation. JavaScript and Java use <code>{ }</code> instead. Same idea.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">6</span>Spot the bug</h2>
+  <p class="lead">No crash this time. The count is right, but the fraud team says the total is far too low. Run it, click the wrong line, fix it.</p>
+  <div class="w-bug" data-file="payops/screen.py" data-line="8" data-expect="Flagged: 2\nTotal: 12600" data-hints="The count is right, so the rule works. Look at how total is built up.|Imagine the second flagged payment arrives. What happens to the total from the first one?|Line 8 replaces total each pass. It should add to it: total = total + amount.">
+<textarea>
+amounts = [120, 7400, 56, 5200, 980]
+flagged = 0
+total = 0
+
+for amount in amounts:
+    if amount > 5000:
+        flagged = flagged + 1
+        total = amount
+
+print("Flagged:", flagged)
+print("Total:", total)
+</textarea>
+<textarea class="fix">
+amounts = [120, 7400, 56, 5200, 980]
+flagged = 0
+total = 0
+
+for amount in amounts:
+    if amount > 5000:
+        flagged = flagged + 1
+        total = total + amount
+
+print("Flagged:", flagged)
+print("Total:", total)
+</textarea>
+    <p class="q">The total should be 12600 (7400 + 5200). Find and fix the faulty line.</p>
+  </div>
+  <div class="ba"><b>FDE habit:</b> code that runs without an error can still be wrong. Always check one total by hand against a small batch you can add up yourself.</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">7</span>Quick check</h2>
+  <div class="w-quiz" data-correct="1" data-options="batch[250]|batch[249]|batch[1]" data-why="Positions start at 0, so 250 items sit at positions 0 to 249. batch[250] crashes with IndexError.|250 items sit at positions 0 to 249, so the last is 249. Python also lets you write batch[-1] for the last item.|batch[1] is the second payment, not the last.">The fraud team exports 250 payments into a list called <code>batch</code>. Which one reads the <b>last</b> payment?</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">8</span>Explain it back</h2>
+  <p class="lead">Two sentences each. If you can say it simply, you understand it.</p>
+  <div class="w-explain"></div>
+  <div class="w-done"></div>
+</section>
+
+</main>
+<script src="../assets/engine.js"></script>
+</body>
+</html>

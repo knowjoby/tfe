@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 9: Functions: the fee machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lab="l1-09">
+<header class="top"><div class="in">
+  <h1>Functions: the fee machine</h1>
+  <p class="mission">Writing the fee rule out every time you need it is how mistakes creep in. Your skill: package a step once, give it a name, and reuse it: inputs in, answer out.</p>
+</div></header>
+<main>
+
+<section class="station">
+  <h2><span class="n">1</span>Meet a function</h2>
+  <p class="lead">A <b>function</b> is a named, reusable step. Its <b>parameters</b> are the inputs it expects; <code>return</code> hands the answer back to whoever asked. Click each line.</p>
+  <div class="w-read" data-file="payops/fees.py">
+<textarea>
+# fees.py: the fee machine, as a reusable step
+
+def calculate_fee(amount, method="card"):
+    if method == "card":
+        rate = 0.029
+    else:
+        rate = 0.008
+    fee = amount * rate + 0.30
+    return round(fee, 2)
+
+card_fee = calculate_fee(84.20)
+bank_fee = calculate_fee(84.20, "bank")
+print(card_fee, bank_fee)
+</textarea>
+<script type="application/json">{
+"1": "A comment for humans.",
+"3": "<code>def</code> (define) creates a function called <b>calculate_fee</b>. It takes two inputs: amount, and method. <code>method=\"card\"</code> is a <b>default</b>: if the caller leaves it out, it is \"card\". Nothing runs yet; this only teaches Python the recipe.",
+"4": "The indented lines are the function's <b>body</b>: the steps. First, a decision on the method.",
+"5": "Card payments: 2.9%.",
+"6": "Anything else...",
+"7": "...gets the bank rate, 0.8%.",
+"8": "Work out the fee, as in Lab 1.",
+"9": "<code>return</code> hands the rounded fee back to the line that called the function. The function ends here.",
+"11": "<b>Call</b> the function: run it with 84.20 as amount. method is left out, so it is \"card\". The answer, 2.74, is stored in card_fee.",
+"12": "Call it again with both inputs (called <b>arguments</b> when you pass them in). method is \"bank\" this time. Stores 0.97.",
+"13": "Prints <b>2.74 0.97</b>. One recipe, used twice."
+}</script>
+  </div>
+  <div class="ba"><b>As a BA:</b> a function is one box in a process flowchart: "Calculate fee". Defined inputs go in, a defined output comes out, and nobody using the box needs to know what happens inside.</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">2</span>Watch a call jump and come back</h2>
+  <p class="lead">Step through it. On line 9 the play-head jumps up into the function, a new memory box opens for it, and on <code>return</code> it jumps back with a value.</p>
+  <div class="w-step" data-file="payops/fees.py">
+<textarea>
+def calculate_fee(amount, method="card"):
+    if method == "card":
+        rate = 0.029
+    else:
+        rate = 0.008
+    fee = amount * rate + 0.30
+    return round(fee, 2)
+
+card_fee = calculate_fee(84.20)
+bank_fee = calculate_fee(84.20, "bank")
+print(card_fee, bank_fee)
+</textarea>
+  </div>
+  <p class="small">Notice: <code>amount</code>, <code>rate</code> and <code>fee</code> live only inside the function's own memory box. When it returns, the box is thrown away; only the returned value survives.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">3</span>Predict: print is not return</h2>
+  <p class="lead">This version <i>prints</i> the fee instead of returning it.</p>
+  <div class="w-predict" data-file="payops/fees.py" data-options="2.74\n2.74|2.74\nNone|None">
+<textarea>
+def calculate_fee(amount):
+    fee = round(amount * 0.029 + 0.30, 2)
+    print(fee)
+
+result = calculate_fee(84.20)
+print(result)
+</textarea>
+    <p class="q">What will this print?</p>
+    <div class="explain">The function shows 2.74 on screen, but hands nothing back. A function with no <code>return</code> gives back <code>None</code>, Python's word for "nothing". So <code>result</code> is None. <code>print</code> is for humans watching; <code>return</code> is for the code that asked.</div>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">4</span>Money is never a float</h2>
+  <p class="lead">Ordinary decimal numbers (<b>floats</b>) are stored in binary, so some values end up a tiny bit off. Guess line 3's output, then run. <b>Decimal</b> is a number type that keeps exact cents.</p>
+  <div class="w-run" data-file="payops/money.py">
+<textarea>
+from decimal import Decimal
+
+print(0.1 + 0.2)
+print(Decimal("0.1") + Decimal("0.2"))
+
+fee = Decimal("84.20") * Decimal("0.029") + Decimal("0.30")
+print(fee)
+</textarea>
+  </div>
+  <p class="small">0.30000000000000004 looks harmless, until you add it up across a million payments and the ledger is out. That's why real payment systems store money as Decimal, or as whole cents. Note: Decimals are made from text in quotes, <code>Decimal("0.1")</code>.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">5</span>Same idea, other languages</h2>
+  <p class="lead">Every language has functions; some call them <b>methods</b>. Hover to match the parts.</p>
+  <div class="w-lens">
+<pre data-lang="Python">
+⟦1|def calculate_fee(amount, method="card"):⟧
+    ⟦2|fee = amount * 0.029 + 0.30⟧
+    ⟦3|return round(fee, 2)⟧
+
+⟦4|card_fee = calculate_fee(84.20)⟧
+</pre>
+<pre data-lang="JavaScript">
+⟦1|function calculateFee(amount, method = "card") {⟧
+  ⟦2|const fee = amount * 0.029 + 0.30;⟧
+  ⟦3|return Math.round(fee * 100) / 100;⟧
+}
+
+⟦4|const cardFee = calculateFee(84.20);⟧
+</pre>
+<pre data-lang="Java">
+⟦1|static double calculateFee(double amount, String method) {⟧
+  ⟦2|double fee = amount * 0.029 + 0.30;⟧
+  ⟦3|return Math.round(fee * 100) / 100.0;⟧
+}
+
+⟦4|double cardFee = calculateFee(84.20, "card");⟧
+</pre>
+<ul class="legend"><li data-k="1">name the step and its inputs</li><li data-k="2">the steps inside</li><li data-k="3">hand back the answer</li><li data-k="4">call it and keep the answer</li></ul>
+  </div>
+  <p class="small">Java has no default values, so the caller passes "card" every time. Java also states the type of the answer up front: <code>double</code>.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">6</span>Spot the bug</h2>
+  <p class="lead">The checkout adds the fee to the amount and crashes. The error points at line 10, but is line 10 really the problem? Run it, click the line to fix, fix it.</p>
+  <div class="w-bug" data-file="payops/fees.py" data-line="7" data-expect="Customer pays: 86.94" data-hints="The error says you cannot add a float and None. Where did the None come from?|calculate_fee is supposed to hand a number back. Does it?|Line 7 prints the fee instead of returning it. Change it to: return round(fee, 2)">
+<textarea>
+def calculate_fee(amount, method="card"):
+    if method == "card":
+        rate = 0.029
+    else:
+        rate = 0.008
+    fee = amount * rate + 0.30
+    print(round(fee, 2))
+
+amount = 84.20
+total = amount + calculate_fee(amount)
+print("Customer pays:", round(total, 2))
+</textarea>
+<textarea class="fix">
+def calculate_fee(amount, method="card"):
+    if method == "card":
+        rate = 0.029
+    else:
+        rate = 0.008
+    fee = amount * rate + 0.30
+    return round(fee, 2)
+
+amount = 84.20
+total = amount + calculate_fee(amount)
+print("Customer pays:", round(total, 2))
+</textarea>
+    <p class="q">The fee is printed but the total crashes. Find the real cause and fix it.</p>
+  </div>
+  <div class="ba"><b>FDE habit:</b> the line that crashes is where the problem <i>showed up</i>, not always where it <i>started</i>. When you see None where a value should be, go and look at the function that produced it.</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">7</span>Quick check</h2>
+  <div class="w-quiz" data-correct="0" data-options="The function prints its answer instead of returning it, so the caller gets None|The if statement is spelled wrong|Python cannot use True or False inside an if" data-why="When you test it by eye you see True on screen, but the caller receives None, and None counts as false. Look for print where return should be.|A misspelled if would stop the program with a SyntaxError. This one runs.|It can: if True: runs its block. The problem is what the function hands back.">A colleague's <code>is_high_risk(payment)</code> function shows <code>True</code> on screen for risky payments, but <code>if is_high_risk(payment):</code> never blocks anything. What is the most likely cause?</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">8</span>Explain it back</h2>
+  <p class="lead">Two sentences each. If you can say it simply, you understand it.</p>
+  <div class="w-explain"></div>
+  <div class="w-done"></div>
+</section>
+
+</main>
+<script src="../assets/engine.js"></script>
+</body>
+</html>

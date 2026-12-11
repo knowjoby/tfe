@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 2: Running code, line by line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lab="l1-02">
+<header class="top"><div class="in">
+  <h1>Running code, line by line</h1>
+  <p class="mission">Running a file means Python reads it from the top, one line at a time, and does what each line says. While it runs, it keeps values in memory. Watch it happen.</p>
+</div></header>
+<main>
+
+<section class="station">
+  <h2><span class="n">1</span>Watch Python read <code>fees.py</code></h2>
+  <p class="lead">Press <b>Next line</b>. The highlighted line is the <b>play-head</b>: the line about to run. On the right is <b>memory</b>: every label Python knows so far and the value inside it.</p>
+  <div class="w-step" data-file="payops/fees.py">
+<textarea>
+# fees.py: works out the fee for one payment
+amount = 84.20
+fee_rate = 0.029
+fixed_fee = 0.30
+print("Working out the fee...")
+
+fee = amount * fee_rate + fixed_fee
+print("Raw fee:", fee)
+
+fee = round(fee, 2)
+print("Rounded fee:", fee)
+</textarea>
+  </div>
+  <p class="small">Three things to notice. The comment and blank lines are skipped. Memory grows one label at a time. On line 10 the label <code>fee</code> is <b>overwritten</b>: the new value replaces the old one, and the old one is gone.</p>
+  <div class="ba"><b>As a BA:</b> this is a process flow with one swimlane. Steps happen in the order written, and each step can only use what earlier steps produced.</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">2</span>Predict before you run</h2>
+  <p class="lead">The same label is overwritten twice. Each line uses whatever is in <code>fee</code> at that moment.</p>
+  <div class="w-predict" data-file="payops/fees.py" data-options="Fee: 3.48|Fee: 3.78|Fee: 3.8">
+<textarea>
+amount = 120.00
+fee = amount * 0.029
+fee = fee + 0.30
+fee = round(fee, 1)
+print("Fee:", fee)
+</textarea>
+    <p class="q">What will this print?</p>
+    <div class="explain">Line 2 stores 3.48. Line 3 reads 3.48, adds 0.30 and stores 3.78 back in <code>fee</code>. Line 4 rounds that to 1 decimal place: 3.8. <code>print</code> only sees the last value. The right side of <code>=</code> is always worked out first, using the old value, then the result goes into the label.</div>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">3</span>Order is the program</h2>
+  <p class="lead">Run it. Then move the line <code>print("Step 3: fee ready")</code> to the very top and run again. Same lines, different order, different story.</p>
+  <div class="w-run" data-file="payops/fees.py">
+<textarea>
+print("Step 1: payment received")
+amount = 250.00
+print("Step 2: amount is", amount)
+fee = round(amount * 0.029 + 0.30, 2)
+print("Step 3: fee ready")
+print("Step 4: fee is", fee)
+</textarea>
+  </div>
+  <p class="small">When the last line finishes, the program ends and its memory is cleared. A <b>server</b> is simply a program that never reaches its last line: it keeps running and waits for requests. You'll build one later.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">4</span>Same idea, other languages</h2>
+  <p class="lead">Every language reads top to bottom and lets you overwrite a label. Only the spelling of "run this file" changes.</p>
+  <div class="w-lens">
+<pre data-lang="Python">
+⟦1|# run it: python3 fees.py⟧
+⟦2|fee = 84.20 * 0.029 + 0.30⟧
+⟦3|fee = round(fee, 2)⟧
+⟦4|print("Fee:", fee)⟧
+</pre>
+<pre data-lang="JavaScript">
+⟦1|// run it: node fees.js⟧
+⟦2|let fee = 84.20 * 0.029 + 0.30;⟧
+⟦3|fee = Math.round(fee * 100) / 100;⟧
+⟦4|console.log("Fee:", fee);⟧
+</pre>
+<pre data-lang="Java">
+⟦1|// run it: java Fees.java⟧
+public class Fees {
+  public static void main(String[] args) {
+    ⟦2|double fee = 84.20 * 0.029 + 0.30;⟧
+    ⟦3|fee = Math.round(fee * 100) / 100.0;⟧
+    ⟦4|System.out.println("Fee: " + fee);⟧
+  }
+}
+</pre>
+<ul class="legend"><li data-k="1">the command that runs the file</li><li data-k="2">create a label</li><li data-k="3">overwrite the same label</li><li data-k="4">show it on screen</li></ul>
+  </div>
+  <p class="small">JavaScript says <code>let</code> when a label is allowed to change later; <code>const</code> (from Lab 1) means it never will.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">5</span>Spot the bug</h2>
+  <p class="lead">Someone tidied this file and now it crashes. Every line is spelled correctly. Run it, read the error, click the faulty line, then fix it.</p>
+  <div class="w-bug" data-file="payops/fees.py" data-line="2" data-expect="Fee: 2.74" data-hints="Spelling is fine this time. Think about when each label is created.|Line 2 uses fee_rate and fixed_fee. On which lines are they created?|Python reaches line 2 before lines 3 and 4 have run, so it has never heard of fee_rate. Move line 2 below line 4.">
+<textarea>
+amount = 84.20
+fee = amount * fee_rate + fixed_fee
+fee_rate = 0.029
+fixed_fee = 0.30
+fee = round(fee, 2)
+print("Fee:", fee)
+</textarea>
+<textarea class="fix">
+amount = 84.20
+fee_rate = 0.029
+fixed_fee = 0.30
+fee = amount * fee_rate + fixed_fee
+fee = round(fee, 2)
+print("Fee:", fee)
+</textarea>
+    <p class="q">The fee crashes with a NameError, meaning "I don't know this name yet". Find the line and fix the order.</p>
+  </div>
+  <div class="ba"><b>FDE habit:</b> when AI moves code around, it can quietly break the order. If you see a NameError for a name that clearly exists in the file, check whether it is used above the line that creates it.</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">6</span>Quick check</h2>
+  <div class="w-quiz" data-correct="2" data-options="The problem is on the first line, because that's where Python starts|Nothing ran, so the whole file is suspect|Lines up to the second print ran fine; the problem is after it, before the third print" data-why="Python starts at the top, but the first line clearly worked: it printed.|Two lines printed, so Python did run. Output on screen is evidence of how far it got.|Yes. Output is a trail of breadcrumbs. Everything before the last message worked, so you start looking just after it. This narrows a 300-line file to a few lines.">A merchant's settlement script should print three status messages. The customer says "it printed the first two, then crashed". What does that tell you?</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">7</span>Use your AI tool on it</h2>
+  <div class="w-ai">
+    <p class="prompt">Walk through fees.py as if you were Python running it. For each line in order, tell me which line runs and what is in memory afterwards (every variable and its value). Do not skip lines and do not suggest changes.</p>
+    <ul><li>Did it go strictly top to bottom?</li><li>When <code>fee</code> is overwritten, did it show the old value disappearing?</li><li>Check one value yourself with the step tool above. Did the AI's numbers match?</li></ul>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">8</span>Explain it back</h2>
+  <p class="lead">Two sentences each. If you can say it simply, you understand it.</p>
+  <div class="w-explain"></div>
+  <div class="w-done"></div>
+</section>
+
+</main>
+<script src="../assets/engine.js"></script>
+</body>
+</html>

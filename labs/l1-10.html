@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 10: The call stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lab="l1-10">
+<header class="top"><div class="in">
+  <h1>The call stack</h1>
+  <p class="mission">Real code is functions calling functions calling functions. When one deep inside breaks, the error report lists the whole chain. Your skill: read that chain and find the line to fix.</p>
+</div></header>
+<main>
+
+<section class="station">
+  <h2><span class="n">1</span>Watch the stack grow and shrink</h2>
+  <p class="lead"><code>calculate_total</code> needs a fee, so it calls <code>calculate_fee</code>, which needs the 30c fixed fee in euros, so it calls <code>convert_currency</code>. Each waiting function stays in a pile called the <b>call stack</b>: the top one runs, the ones below wait. Step through and watch the memory boxes pile up.</p>
+  <div class="w-step" data-file="payops/totals.py">
+<textarea>
+rates = {"USD": 1.00, "EUR": 0.90, "GBP": 0.80}
+
+def convert_currency(usd_amount, currency):
+    return round(usd_amount * rates[currency], 2)
+
+def calculate_fee(amount, currency):
+    fixed = convert_currency(0.30, currency)
+    return round(amount * 0.029 + fixed, 2)
+
+def calculate_total(amount, currency):
+    fee = calculate_fee(amount, currency)
+    return round(amount + fee, 2)
+
+total = calculate_total(100.00, "EUR")
+print("Total:", total)
+</textarea>
+  </div>
+  <p class="small">At the deepest point there are four boxes: the main program, calculate_total, calculate_fee and convert_currency. Each has its own <code>amount</code> or <code>currency</code>; they don't share. The answers come back in reverse order: last called, first finished.</p>
+  <div class="ba"><b>As a BA:</b> it's an approval chain. The total waits on the fee, the fee waits on the FX rate. Nothing moves up until the step below it answers.</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">2</span>Predict the order</h2>
+  <p class="lead">Each function prints when it starts and when it ends.</p>
+  <div class="w-predict" data-file="payops/totals.py" data-options="total starts\nfee starts\nconvert runs\nfee ends\ntotal ends|convert runs\nfee starts\nfee ends\ntotal starts\ntotal ends|total starts\ntotal ends\nfee starts\nconvert runs\nfee ends">
+<textarea>
+def convert_currency(amount):
+    print("convert runs")
+    return amount * 0.90
+
+def calculate_fee(amount):
+    print("fee starts")
+    fixed = convert_currency(0.30)
+    print("fee ends")
+    return amount * 0.029 + fixed
+
+def calculate_total(amount):
+    print("total starts")
+    fee = calculate_fee(amount)
+    print("total ends")
+    return amount + fee
+
+calculate_total(100.00)
+</textarea>
+    <p class="q">What will this print?</p>
+    <div class="explain">The order in the file doesn't matter; <code>def</code> only stores the recipes. Running starts at the last line. Each function pauses mid-way while the one it called runs, then carries on: like nested brackets, (total (fee (convert) fee) total).</div>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">3</span>Read an error three calls deep</h2>
+  <p class="lead">Same code, but called with <code>"JPY"</code>, a currency missing from <code>rates</code>. This is the error report, called a <b>traceback</b>. It lists every waiting function, oldest first. Click each line.</p>
+  <div class="w-read" data-file="totals.py: error report">
+<textarea>
+Traceback (most recent call last):
+  File "totals.py", line 14, in <module>
+    total = calculate_total(100.00, "JPY")
+  File "totals.py", line 11, in calculate_total
+    fee = calculate_fee(amount, currency)
+  File "totals.py", line 7, in calculate_fee
+    fixed = convert_currency(0.30, currency)
+  File "totals.py", line 4, in convert_currency
+    return round(usd_amount * rates[currency], 2)
+KeyError: 'JPY'
+</textarea>
+<script type="application/json">{
+"1": "\"Most recent call last\": the list runs from the oldest call at the top to the newest at the bottom. So read it <b>from the bottom up</b>.",
+"2": "The bottom of the stack: the main program (Python calls it <code>&lt;module&gt;</code>), on line 14. This is where it all started, not where it broke.",
+"3": "The code on line 14: the call that kicked everything off, with \"JPY\".",
+"4": "calculate_total was waiting on line 11...",
+"5": "...for calculate_fee to answer.",
+"6": "calculate_fee was waiting on line 7...",
+"7": "...for convert_currency to answer.",
+"8": "<b>Where</b> it broke: line 4, inside convert_currency, the top of the stack. The File line just above the last line always says where.",
+"9": "The exact code that failed: looking up rates[currency].",
+"10": "<b>What</b> went wrong: KeyError, the dictionary has no key 'JPY'. Always read this line first."
+}</script>
+  </div>
+  <p class="small">Where it broke is not always what to fix. Line 4 is fine; the data is not. The fix is a business decision: add a JPY rate, or reject JPY payments earlier, on line 14.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">4</span>Make it break, then fix it</h2>
+  <p class="lead">Run it and match the traceback to the one above. Then fix it two ways: add <code>"JPY": 150.0</code> to <code>rates</code> on line 1, or change the call on line 14 to <code>"GBP"</code>.</p>
+  <div class="w-run" data-file="payops/totals.py">
+<textarea>
+rates = {"USD": 1.00, "EUR": 0.90, "GBP": 0.80}
+
+def convert_currency(usd_amount, currency):
+    return round(usd_amount * rates[currency], 2)
+
+def calculate_fee(amount, currency):
+    fixed = convert_currency(0.30, currency)
+    return round(amount * 0.029 + fixed, 2)
+
+def calculate_total(amount, currency):
+    fee = calculate_fee(amount, currency)
+    return round(amount + fee, 2)
+
+total = calculate_total(100.00, "JPY")
+print("Total:", total)
+</textarea>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">5</span>Spot the bug</h2>
+  <p class="lead">This time every currency fails, even EUR. You call <code>calculate_total</code>, but the problem lives three functions down. Run it, read the traceback bottom up, click the line that's wrong, fix it.</p>
+  <div class="w-bug" data-file="payops/totals.py" data-line="4" data-expect="103.17\n257.49" data-hints="Read the last line first: which key could not be found? Is that a currency?|The File line just above the last line names the line where it broke. Look at how rates is read there.|Line 4 looks up the text &quot;currency&quot; instead of the value inside currency. Remove the quotes: rates[currency].">
+<textarea>
+rates = {"USD": 1.00, "EUR": 0.90, "GBP": 0.80}
+
+def convert_currency(usd_amount, currency):
+    return round(usd_amount * rates["currency"], 2)
+
+def calculate_fee(amount, currency):
+    fixed = convert_currency(0.30, currency)
+    return round(amount * 0.029 + fixed, 2)
+
+def calculate_total(amount, currency):
+    fee = calculate_fee(amount, currency)
+    return round(amount + fee, 2)
+
+print(calculate_total(100.00, "EUR"))
+print(calculate_total(250.00, "GBP"))
+</textarea>
+<textarea class="fix">
+rates = {"USD": 1.00, "EUR": 0.90, "GBP": 0.80}
+
+def convert_currency(usd_amount, currency):
+    return round(usd_amount * rates[currency], 2)
+
+def calculate_fee(amount, currency):
+    fixed = convert_currency(0.30, currency)
+    return round(amount * 0.029 + fixed, 2)
+
+def calculate_total(amount, currency):
+    fee = calculate_fee(amount, currency)
+    return round(amount + fee, 2)
+
+print(calculate_total(100.00, "EUR"))
+print(calculate_total(250.00, "GBP"))
+</textarea>
+    <p class="q">Totals should be 103.17 (EUR) and 257.49 (GBP). Find the line that's really wrong and fix it.</p>
+  </div>
+  <div class="ba"><b>FDE habit:</b> the line you called (line 14) is almost never the line to fix. Start at the bottom of the traceback, then decide: is this line wrong, or did a caller hand it bad data?</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">6</span>Quick check</h2>
+  <div class="w-quiz" data-correct="1" data-options="Line 14: process_refund was called wrongly|Line 5, inside lookup_amount: payments has no entry for TXN-1042|Line 10: lookup_amount does not exist" data-why="Line 14 is the top of the report: where the program started, not where it broke. Read from the bottom up.|The last line says what (KeyError: no key TXN-1042); the File line just above says where (line 5, in lookup_amount). Your next question: should that payment exist, or was the id wrong?|If lookup_amount did not exist you would see a NameError, and the report would stop at line 10.">A refund job crashes with this report. Where did it break, and why?
+<pre>Traceback (most recent call last):
+  File "refunds.py", line 14, in &lt;module&gt;
+    process_refund("TXN-1042")
+  File "refunds.py", line 10, in process_refund
+    amount = lookup_amount(txn_id)
+  File "refunds.py", line 5, in lookup_amount
+    return payments[txn_id]
+KeyError: 'TXN-1042'</pre></div>
+</section>
+
+<section class="station">
+  <h2><span class="n">7</span>Use your AI tool on it</h2>
+  <div class="w-ai">
+    <p class="prompt">Here is my code and the traceback it produced (paste both from station 5). Trace this call chain and tell me which function the error starts in. List the functions in the order they were called, the line each one was waiting on, and the single line you would change. Do not rewrite the whole file.</p>
+    <ul><li>Does its call order match the traceback, top to bottom?</li><li>Did it name convert_currency, line 4, as where it broke?</li><li>Did it change only that line, or did it "fix" things that were not broken?</li></ul>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">8</span>Explain it back</h2>
+  <p class="lead">Two sentences each. If you can say it simply, you understand it.</p>
+  <div class="w-explain"></div>
+  <div class="w-done"></div>
+</section>
+
+</main>
+<script src="../assets/engine.js"></script>
+</body>
+</html>

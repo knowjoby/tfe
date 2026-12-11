@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 4: Types: why "100" is not 100</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lab="l1-04">
+<header class="top"><div class="in">
+  <h1>Types: why "100" is not 100</h1>
+  <p class="mission">Every value has a <b>type</b>: the kind of thing it is. Text, a whole number, a decimal, yes/no, or nothing at all. The type decides what you can do with it, and mixing them up is the bug you'll meet most.</p>
+</div></header>
+<main>
+
+<section class="station">
+  <h2><span class="n">1</span>Five kinds of value</h2>
+  <p class="lead">Step through and watch the third column of memory: it shows each value's type. <code>type()</code> asks Python the same question out loud.</p>
+  <div class="w-step" data-file="payops/types.py">
+<textarea>
+merchant = "Corner Coffee"
+amount_text = "100"
+amount = 100
+fee = 2.9
+is_flagged = False
+chargeback = None
+
+print(type(amount_text))
+print(type(amount))
+print(type(fee))
+print(type(is_flagged))
+print(type(chargeback))
+</textarea>
+  </div>
+  <p class="small"><b>str</b> (string): text, always in quotes. <b>int</b> (integer): a whole number. <b>float</b>: a number with a decimal point. <b>bool</b> (boolean): <code>True</code> or <code>False</code>. <b>None</b>: "no value here". Notice memory shows <code>'100'</code> with quotes and <code>100</code> without: they look alike, but they are different things.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">2</span>Predict twice</h2>
+  <p class="lead">Text plus text, then text plus a number. If you think it will crash, pick the error name.</p>
+  <div class="w-predict" data-file="payops/types.py" data-options="105|1005|TypeError">
+<textarea>
+amount = "100"
+extra = "5"
+print(amount + extra)
+</textarea>
+    <p class="q">What will this print?</p>
+    <div class="explain">For text, <code>+</code> means "glue together", so <code>"100" + "5"</code> is the text <code>"1005"</code>. No error, just a wrong answer that looks like a number. That is the dangerous kind.</div>
+  </div>
+  <div class="w-predict" data-file="payops/types.py" data-options="105|1005|TypeError">
+<textarea>
+amount = "100"
+extra = 5
+print(amount + extra)
+</textarea>
+    <p class="q">And this one?</p>
+    <div class="explain">Python refuses to guess whether you meant to glue or to add, so it stops with a <b>TypeError</b>: an action used on the wrong kind of value. Annoying, but honest. (JavaScript guesses "glue" and prints 1005. You'll see that below.)</div>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">3</span>Convert on purpose</h2>
+  <p class="lead"><code>int()</code>, <code>float()</code> and <code>str()</code> make a new value of another type. Run it. Then try <code>int("84.20")</code> and read the error: a whole-number conversion can't take a decimal point.</p>
+  <div class="w-run" data-file="payops/convert.py">
+<textarea>
+amount = "100"
+print(int(amount) + 5)
+print(float("84.20") + 5)
+print(str(105) + "5")
+print(type(float(amount)))
+</textarea>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">4</span>Zero, empty, or missing?</h2>
+  <p class="lead">Three different facts. <code>0</code> is a real amount of zero. <code>""</code> is text with nothing in it. <code>None</code> means no value was given at all. Run it.</p>
+  <div class="w-run" data-file="payops/missing.py">
+<textarea>
+refund_amount = 0        # a refund of zero
+decline_code = ""        # field present, but empty
+chargeback_date = None   # no value at all
+
+print(refund_amount == None)
+print(decline_code == None)
+print(chargeback_date == None)
+print(type(chargeback_date))
+</textarea>
+  </div>
+  <div class="w-quiz" data-correct="1" data-options="0, because blank means nothing was refunded|None, because the file doesn't say, and you shouldn't invent a value|&quot;&quot;, because the cell is empty text" data-why="Tempting, but a blank might mean &quot;not known yet&quot;. Turning it into 0 states a fact the customer never gave you, and reports will add it up as a real zero.|Yes. None keeps &quot;we don't know&quot; separate from &quot;zero&quot;. Then ask the customer what blank means in their system.|It does arrive as empty text, but you can't do maths on it. Decide what it means, then convert.">A customer's refunds file has a blank <code>refund_amount</code> on some rows. What should that become in your code, before you've asked them?</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">5</span>Same idea, other languages</h2>
+  <p class="lead">Every language has types, but they react differently when you mix them. Hover the colours.</p>
+  <div class="w-lens">
+<pre data-lang="Python">
+⟦1|amount = "100"⟧
+⟦2|print(type(amount))⟧          # &lt;class 'str'>
+⟦3|print(amount + 5)⟧            # TypeError
+⟦4|print(int(amount) + 5)⟧       # 105
+⟦5|chargeback = None⟧
+</pre>
+<pre data-lang="JavaScript">
+⟦1|const amount = "100";⟧
+⟦2|console.log(typeof amount);⟧  // string
+⟦3|console.log(amount + 5);⟧     // 1005 !
+⟦4|console.log(Number(amount) + 5);⟧  // 105
+⟦5|let chargeback = null;⟧
+</pre>
+<pre data-lang="Java">
+public class Types {
+  public static void main(String[] args) {
+    ⟦1|String amount = "100";⟧
+    ⟦3|System.out.println(amount + 5);⟧   // 1005 !
+    ⟦4|System.out.println(Integer.parseInt(amount) + 5);⟧
+    ⟦5|String chargeback = null;⟧
+  }
+}
+</pre>
+<ul class="legend"><li data-k="1">a number that is really text</li><li data-k="2">ask for its type</li><li data-k="3">mix text and number</li><li data-k="4">convert, then add</li><li data-k="5">no value at all</li></ul>
+  </div>
+  <p class="small">JavaScript and Java both silently glue and give you 1005. Java does make you write the type in front of every label (<code>String</code>, <code>int</code>, <code>double</code>), so it refuses many other mix-ups, like <code>amount - 5</code>, before the program even runs.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">6</span>Spot the bug</h2>
+  <p class="lead">Three amounts came from a customer's CSV file (a spreadsheet saved as plain text). In a CSV, <b>every value arrives as text</b>. The total is nonsense. Run it, click the faulty line, fix it.</p>
+  <div class="w-bug" data-file="payops/settlement.py" data-line="5" data-expect="Total: 350.0" data-hints="The total looks like the three amounts typed next to each other. What does + do to text?|Lines 2 to 4 are fine: that is how the CSV delivered them. The problem is where they are added up.|Convert each one on line 5: total = float(amount_1) + float(amount_2) + float(amount_3)">
+<textarea>
+# amounts read from merchant_settlement.csv
+amount_1 = "84.20"
+amount_2 = "15.80"
+amount_3 = "250.00"
+total = amount_1 + amount_2 + amount_3
+print("Total:", total)
+</textarea>
+<textarea class="fix">
+# amounts read from merchant_settlement.csv
+amount_1 = "84.20"
+amount_2 = "15.80"
+amount_3 = "250.00"
+total = float(amount_1) + float(amount_2) + float(amount_3)
+print("Total:", total)
+</textarea>
+    <p class="q">The settlement total should be 350.0. Find and fix the faulty line.</p>
+  </div>
+  <div class="ba"><b>FDE reality:</b> most integration bugs are type bugs. A customer's file, form or API sends <code>"100"</code> where your code expects <code>100</code>, or blank where you expect zero. When numbers look glued together or a TypeError appears, check the types first.</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">7</span>Use your AI tool on it</h2>
+  <div class="w-ai">
+    <p class="prompt">This code reads payment amounts from a customer's CSV file. List every variable and its type at each step. Point out anywhere text is used as if it were a number, and anywhere a blank or missing value could break the maths. Explain before suggesting a fix.</p>
+    <ul><li>Did it say that CSV values arrive as text (str)?</li><li>Did it pick <code>float()</code> or <code>int()</code> sensibly for amounts with pennies?</li><li>Did it say what happens to a blank amount, rather than silently turning it into 0?</li></ul>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">8</span>Explain it back</h2>
+  <p class="lead">Two sentences each. If you can say it simply, you understand it.</p>
+  <div class="w-explain"></div>
+  <div class="w-done"></div>
+</section>
+
+</main>
+<script src="../assets/engine.js"></script>
+</body>
+</html>

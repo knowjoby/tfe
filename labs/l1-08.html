@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 8: Dictionaries and nested JSON</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lab="l1-08">
+<header class="top"><div class="in">
+  <h1>Dictionaries and nested JSON</h1>
+  <p class="mission">A payment is not one value: it is a record with named fields. Your skill: read a record by field name, dig into records inside records, and map a customer's field names onto yours.</p>
+</div></header>
+<main>
+
+<section class="station">
+  <h2><span class="n">1</span>Meet a dictionary</h2>
+  <p class="lead">A <b>dictionary</b> maps <b>keys</b> (field names) to <b>values</b>, inside curly brackets. Think of one row of a report, with its column headers attached. Click each line.</p>
+  <div class="w-read" data-file="payops/payment.py">
+<textarea>
+# payment.py: one payment as a dictionary
+
+payment = {
+    "id": "TXN-1042",
+    "amount": 84.20,
+    "currency": "USD",
+    "merchant": "Blue Fern Cafe",
+}
+
+print(payment["amount"])
+print(payment["merchant"])
+
+payment["status"] = "settled"
+print(len(payment))
+print(payment.get("refund_id", "none"))
+</textarea>
+<script type="application/json">{
+"1": "A comment for humans.",
+"3": "Start a <b>dictionary</b> called payment. Everything up to the closing <code>}</code> on line 8 belongs to it.",
+"4": "Key <b>\"id\"</b> maps to the value \"TXN-1042\". A colon joins each key to its value.",
+"5": "Key \"amount\" maps to the number 84.20.",
+"6": "Key \"currency\" maps to \"USD\".",
+"7": "Key \"merchant\" maps to \"Blue Fern Cafe\". The comma after the last item is allowed, and common.",
+"8": "The dictionary ends here.",
+"10": "Look up a value by its key, in square brackets. Prints <b>84.2</b>.",
+"11": "Prints <b>Blue Fern Cafe</b>.",
+"13": "Assigning to a new key adds a field. The payment now has a \"status\" of \"settled\".",
+"14": "<code>len()</code> counts the keys. Prints <b>5</b>.",
+"15": "<code>.get(key, default)</code> is the safe lookup: if the field is missing, you get the default instead of a crash. Prints <b>none</b>."
+}</script>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">2</span>Predict: records inside records</h2>
+  <p class="lead">Real payments are <b>nested</b>: a value can itself be a dictionary. <code>payload["card"]["brand"]</code> means "open card, then read brand inside it".</p>
+  <div class="w-predict" data-file="payops/payload.py" data-options="visa M-207|visa TXN-1042|KeyError">
+<textarea>
+payload = {
+    "id": "TXN-1042",
+    "amount": 84.20,
+    "card": {"bin": "411111", "brand": "visa", "country": "GB"},
+    "merchant": {"id": "M-207", "mcc": "5812"},
+}
+
+print(payload["card"]["brand"], payload["merchant"]["id"])
+</textarea>
+    <p class="q">There are two keys called <code>"id"</code>. What will this print?</p>
+    <div class="explain"><code>payload["merchant"]["id"]</code> opens merchant first, so it reads the merchant's id, M-207, not the payment's. The same field name can live at different levels; the path decides which one you get.</div>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">3</span>Read a real webhook</h2>
+  <p class="lead">Systems send each other data as <b>JSON</b>: plain text that looks just like a dictionary. A <b>webhook</b> is a message a customer's system pushes to yours when something happens. <code>json.loads</code> turns the text into a dictionary; <code>json.dumps</code> turns it back. Click each line.</p>
+  <div class="w-read" data-file="payops/webhook.py">
+<textarea>
+import json
+
+body = '''
+{
+  "event": "payment.authorized",
+  "data": {
+    "txnId": "TXN-1042",
+    "amt": 84.20,
+    "currency": "USD",
+    "card": {"bin": "411111", "last4": "1111", "brand": "visa"},
+    "merchant": {"id": "M-207", "name": "Blue Fern Cafe"}
+  }
+}
+'''
+
+payload = json.loads(body)
+data = payload["data"]
+
+print(payload["event"])
+print(data["amt"])
+print(data["card"]["last4"])
+print(data.get("risk_score", "not sent"))
+print(json.dumps(data["card"]))
+</textarea>
+<script type="application/json">{
+"1": "Load Python's built-in <b>json</b> toolkit, so we can use <code>json.loads</code> and <code>json.dumps</code>.",
+"3": "<b>body</b> holds the webhook exactly as it arrives: one long piece of text. Three quotes let text run over many lines.",
+"4": "The JSON starts. It is text, not yet a dictionary: Python cannot look things up in it.",
+"5": "What happened: a payment was authorized.",
+"6": "\"data\" holds a whole record of its own. Nesting starts here.",
+"7": "The customer calls the payment id <b>txnId</b>. We call it id.",
+"8": "The customer calls the amount <b>amt</b>. We call it amount. Remember this.",
+"9": "Currency, same name as ours.",
+"10": "Card details: a record inside data, which is inside the payload. Three levels deep.",
+"11": "Merchant details: another nested record.",
+"12": "Closes data.",
+"13": "Closes the whole payload.",
+"14": "The text ends.",
+"16": "<code>json.loads</code> (load from string) turns the text into a real dictionary called payload.",
+"17": "Pull out the inner \"data\" record once, so the next lines are shorter.",
+"19": "Prints <b>payment.authorized</b>.",
+"20": "Use the customer's key, \"amt\". Prints <b>84.2</b>.",
+"21": "Two levels: open card, read last4. Prints <b>1111</b>.",
+"22": "This customer never sends a risk score, so <code>.get</code> returns the default: <b>not sent</b>.",
+"23": "<code>json.dumps</code> (dump to string) turns a dictionary back into JSON text, ready to send. Prints <b>{\"bin\": \"411111\", \"last4\": \"1111\", \"brand\": \"visa\"}</b>."
+}</script>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">4</span>A batch of records</h2>
+  <p class="lead">A list of dictionaries is a batch of records, like rows in a report. Run it. Then change line 8 to <code>refund = payment["refund_id"]</code> and see the <b>KeyError</b>: square brackets crash when a field is missing.</p>
+  <div class="w-run" data-file="payops/batch.py">
+<textarea>
+batch = [
+    {"id": "TXN-1042", "amount": 84.20, "status": "settled"},
+    {"id": "TXN-1043", "amount": 9200.00, "status": "settled"},
+    {"id": "TXN-1044", "amount": 15.00, "status": "refunded", "refund_id": "RF-88"},
+]
+
+for payment in batch:
+    refund = payment.get("refund_id", "-")
+    print(payment["id"], payment["amount"], refund)
+
+print("First status:", batch[0]["status"])
+</textarea>
+  </div>
+  <p class="small">Rule of thumb: square brackets for fields that must be there; <code>.get</code> with a default for fields that are optional.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">5</span>Same idea, other languages</h2>
+  <p class="lead">JavaScript calls this an <b>object</b>; Java uses a <b>Map</b>, or a JSON library such as Jackson. Hover to match the parts.</p>
+  <div class="w-lens">
+<pre data-lang="Python">
+⟦1|payment = {"id": "TXN-1042", "amount": 84.20}⟧
+⟦2|print(payment["amount"])⟧
+⟦3|card_bin = payload["card"]["bin"]⟧
+⟦4|refund = payment.get("refund_id", "none")⟧
+⟦5|payload = json.loads(body)⟧
+</pre>
+<pre data-lang="JavaScript">
+⟦1|const payment = {id: "TXN-1042", amount: 84.20};⟧
+⟦2|console.log(payment.amount);⟧
+⟦3|const cardBin = payload.card.bin;⟧
+⟦4|const refund = payment.refund_id ?? "none";⟧
+⟦5|const payload = JSON.parse(body);⟧
+</pre>
+<pre data-lang="Java">
+⟦1|Map&lt;String, Object> payment = Map.of("id", "TXN-1042", "amount", 84.20);⟧
+⟦2|System.out.println(payment.get("amount"));⟧
+⟦3|String cardBin = payload.get("card").get("bin").asText();⟧
+⟦4|Object refund = payment.getOrDefault("refund_id", "none");⟧
+⟦5|JsonNode payload = new ObjectMapper().readTree(body);⟧
+</pre>
+<ul class="legend"><li data-k="1">a record with named fields</li><li data-k="2">read one field</li><li data-k="3">read a nested field</li><li data-k="4">optional field with a default</li><li data-k="5">JSON text to data</li></ul>
+  </div>
+  <p class="small">Watch out: a missing field in JavaScript gives <code>undefined</code> quietly instead of crashing. The bad value travels on and breaks something later.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">6</span>Spot the bug</h2>
+  <p class="lead">You wrote this against PayOps' own field names. Then the customer's first real webhook arrived. Run it, click the wrong line, fix it.</p>
+  <div class="w-bug" data-file="payops/webhook.py" data-line="7" data-expect="TXN-1042 84.2 USD" data-hints="A KeyError names the key Python could not find.|Compare the key on line 7 with the keys in the body text on line 3, letter by letter.|The customer sends the amount as &quot;amt&quot;, not &quot;amount&quot;. Line 7 should read payload[&quot;amt&quot;].">
+<textarea>
+import json
+
+body = '{"txnId": "TXN-1042", "amt": 84.20, "currency": "USD"}'
+payload = json.loads(body)
+
+payment_id = payload["txnId"]
+amount = payload["amount"]
+currency = payload["currency"]
+
+print(payment_id, amount, currency)
+</textarea>
+<textarea class="fix">
+import json
+
+body = '{"txnId": "TXN-1042", "amt": 84.20, "currency": "USD"}'
+payload = json.loads(body)
+
+payment_id = payload["txnId"]
+amount = payload["amt"]
+currency = payload["currency"]
+
+print(payment_id, amount, currency)
+</textarea>
+    <p class="q">Map the customer's field names onto ours so the webhook reads cleanly.</p>
+  </div>
+  <div class="ba"><b>FDE habit:</b> every customer names fields differently: amt or amount, txnId or id, pan_bin or bin. Writing down "their field to our field" is called <b>data mapping</b>, and it is the skill you will use most. You already do it as a BA in every source-to-target spec.</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">7</span>Use your AI tool on it</h2>
+  <div class="w-ai">
+    <p class="prompt">Here is a customer's webhook payload (paste the JSON from webhook.py). Our system needs these fields: id, amount, currency, card_bin, merchant_id. Build a mapping table with two columns: the full path in their payload (for example data.card.bin) and our field name. If a field is not in the payload, write "missing". Do not guess.</p>
+    <ul><li>Does every path really exist in the payload? Check each one by eye.</li><li>Did it get the nesting right, for example data.card.bin and not card.bin?</li><li>Did it mark missing fields as missing, or did it invent a field name?</li></ul>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">8</span>Explain it back</h2>
+  <p class="lead">Two sentences each. If you can say it simply, you understand it.</p>
+  <div class="w-explain"></div>
+  <div class="w-done"></div>
+</section>
+
+</main>
+<script src="../assets/engine.js"></script>
+</body>
+</html>

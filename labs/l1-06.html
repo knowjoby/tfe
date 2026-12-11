@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 6: Decisions: a fraud rule</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lab="l1-06">
+<header class="top"><div class="in">
+  <h1>Decisions: a fraud rule</h1>
+  <p class="mission">Until now, every line ran. With <code>if</code>, the program chooses: some lines run, others are skipped. You already know this idea. It's a fraud rule.</p>
+</div></header>
+<main>
+
+<section class="station">
+  <h2><span class="n">1</span>Watch the rule decide</h2>
+  <p class="lead">PayOps rule: over 5000 <i>and</i> the card's country differs from where the shopper is = <b>block</b>. Over 5000 alone = <b>review</b>. Anything else = <b>approve</b>. Step through and see which lines are skipped.</p>
+  <div class="w-step" data-file="payops/fraud_rule.py">
+<textarea>
+amount = 7200
+card_country = "GB"
+ip_country = "NG"
+
+if amount > 5000 and card_country != ip_country:
+    decision = "block"
+elif amount > 5000:
+    decision = "review"
+else:
+    decision = "approve"
+
+print("Decision:", decision)
+</textarea>
+  </div>
+  <p class="small"><code>if</code> asks a question. <code>elif</code> ("else if") is only asked when everything above was <code>False</code>. <code>else</code> catches the rest. Only <b>one</b> branch runs. The indented lines (4 spaces in) are the <b>block</b>: the lines that belong to that branch. Press <b>Edit code</b>, set <code>ip_country = "GB"</code>, and step again.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">2</span>Predict the decision</h2>
+  <p class="lead">Two payments. Watch the exact boundary.</p>
+  <div class="w-predict" data-file="payops/fraud_rule.py" data-options="Decision: block|Decision: review|Decision: approve">
+<textarea>
+amount = 5000
+card_country = "GB"
+ip_country = "GB"
+
+if amount > 5000 and card_country != ip_country:
+    decision = "block"
+elif amount > 5000:
+    decision = "review"
+else:
+    decision = "approve"
+
+print("Decision:", decision)
+</textarea>
+    <p class="q">A payment of exactly 5000. What's the decision?</p>
+    <div class="explain"><code>5000 > 5000</code> is <code>False</code>: 5000 is not <i>greater than</i> itself. So both questions fail and <code>else</code> runs. Whether exactly 5000 should be reviewed is a business decision, and the code must spell it out.</div>
+  </div>
+  <div class="w-predict" data-file="payops/fraud_rule.py" data-options="Decision: block|Decision: review|Decision: approve">
+<textarea>
+amount = 900
+card_country = "GB"
+ip_country = "NG"
+
+if amount > 5000 and card_country != ip_country:
+    decision = "block"
+elif amount > 5000:
+    decision = "review"
+else:
+    decision = "approve"
+
+print("Decision:", decision)
+</textarea>
+    <p class="q">A small payment from a different country?</p>
+    <div class="explain"><code>and</code> needs <b>both</b> sides to be <code>True</code>. The countries differ, but 900 is not over 5000, so no block. Not over 5000 for review either, so: approve.</div>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">3</span>Comparisons are questions</h2>
+  <p class="lead">Each comparison answers <code>True</code> or <code>False</code>. <code>></code> greater than, <code>>=</code> greater or equal, <code>&lt;</code> and <code>&lt;=</code> the same downwards, <code>==</code> same, <code>!=</code> different. <code>and</code> needs both, <code>or</code> needs either, <code>not</code> flips. Run it, then change the amount to 5000.</p>
+  <div class="w-run" data-file="payops/fraud_rule.py">
+<textarea>
+amount = 7200
+card_country = "GB"
+ip_country = "NG"
+print(amount > 5000)
+print(amount >= 5000)
+print(card_country == ip_country)
+print(card_country != ip_country)
+print(amount > 5000 and card_country != ip_country)
+print(amount > 9000 or card_country != ip_country)
+print(not amount > 5000)
+</textarea>
+  </div>
+  <div class="ba"><b>As a BA:</b> this is a decision table from a requirements doc, written as code. Each row becomes a branch, in order.
+  <table class="vars"><tr><td><b>Amount</b></td><td><b>Countries match?</b></td><td><b>Decision</b></td></tr><tr><td>over 5000</td><td>no</td><td>block</td></tr><tr><td>over 5000</td><td>yes</td><td>review</td></tr><tr><td>5000 or less</td><td>any</td><td>approve</td></tr></table></div>
+</section>
+
+<section class="station">
+  <h2><span class="n">4</span>Same idea, other languages</h2>
+  <p class="lead">Python uses indentation to mark the block. JavaScript and Java use curly braces <code>{ }</code> and brackets around the question. Hover to compare.</p>
+  <div class="w-lens">
+<pre data-lang="Python">
+⟦1|if amount > 5000 and card_country != ip_country:⟧
+    ⟦2|decision = "block"⟧
+⟦3|elif amount > 5000:⟧
+    decision = "review"
+⟦4|else:⟧
+    decision = "approve"
+</pre>
+<pre data-lang="JavaScript">
+⟦1|if (amount > 5000 && cardCountry !== ipCountry) {⟧
+  ⟦2|decision = "block";⟧
+⟦3|} else if (amount > 5000) {⟧
+  decision = "review";
+⟦4|} else {⟧
+  decision = "approve";
+}
+</pre>
+<pre data-lang="Java">
+⟦1|if (amount > 5000 && !cardCountry.equals(ipCountry)) {⟧
+  ⟦2|decision = "block";⟧
+⟦3|} else if (amount > 5000) {⟧
+  decision = "review";
+⟦4|} else {⟧
+  decision = "approve";
+}
+</pre>
+<ul class="legend"><li data-k="1">the first question</li><li data-k="2">the block that runs if it's true</li><li data-k="3">the next question</li><li data-k="4">everything else</li></ul>
+  </div>
+  <p class="small">JavaScript and Java write "and" as <code>&amp;&amp;</code> and "or" as <code>||</code>. Java compares text with <code>.equals()</code>. In those languages the spaces are only for humans; in Python they are the rule.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">5</span>Spot the bug</h2>
+  <p class="lead">The requirement says: <b>FR-12: payments of 5000 and above must be reviewed.</b> A payment of exactly 5000 just sailed through. Run it, click the faulty line, fix it.</p>
+  <div class="w-bug" data-file="payops/fraud_rule.py" data-line="4" data-expect="Decision: review" data-hints="The code runs fine. Compare the requirement's wording with the question the code asks.|&quot;5000 and above&quot; includes 5000 itself. Does the comparison on line 4 include it?|Line 4 should use >= (greater than or equal): if amount >= 5000:">
+<textarea>
+# FR-12: payments of 5000 and above must be reviewed
+amount = 5000
+
+if amount > 5000:
+    decision = "review"
+else:
+    decision = "approve"
+
+print("Decision:", decision)
+</textarea>
+<textarea class="fix">
+# FR-12: payments of 5000 and above must be reviewed
+amount = 5000
+
+if amount >= 5000:
+    decision = "review"
+else:
+    decision = "approve"
+
+print("Decision:", decision)
+</textarea>
+    <p class="q">A 5000 payment must go to review. Find and fix the line.</p>
+  </div>
+  <div class="ba"><b>FDE habit:</b> boundaries are where rules break. When you read a rule in code, test the exact threshold, one below and one above. "Over", "above", "at least" and "from" are not the same, so pin the customer down on which they mean.</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">6</span>Quick check</h2>
+  <div class="w-quiz" data-correct="1" data-options="block, because the countries differ|review, because the first question is already True and the rest is skipped|both: it is reviewed and then blocked" data-why="The block question is never asked. Python stops at the first branch that is True.|Yes. Order matters: the first True question wins and every branch below it is skipped. The block line can never be reached. Put the most specific rule first.|Only one branch ever runs in an if / elif / else.">A customer reorders the rule so that <code>if amount > 5000:</code> (review) comes first and <code>elif amount > 5000 and card_country != ip_country:</code> (block) second. A 7200 payment arrives from a different country. What happens?</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">7</span>Use your AI tool on it</h2>
+  <div class="w-ai">
+    <p class="prompt">Turn the if / elif / else rule in fraud_rule.py into a decision table with one row per branch, in the order Python checks them. Then list test payments that cover every branch, including the exact boundary of 5000 and one either side. Do not change the code.</p>
+    <ul><li>Does the table follow the code's order, not the order that seems logical?</li><li>Did it include 4999, 5000 and 5001?</li><li>Did it say what exactly 5000 gives today? Check with the predict above.</li></ul>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">8</span>Explain it back</h2>
+  <p class="lead">Two sentences each. If you can say it simply, you understand it.</p>
+  <div class="w-explain"></div>
+  <div class="w-done"></div>
+</section>
+
+</main>
+<script src="../assets/engine.js"></script>
+</body>
+</html>

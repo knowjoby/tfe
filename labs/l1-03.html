@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 3: Values and variables</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-lab="l1-03">
+<header class="top"><div class="in">
+  <h1>Values and variables</h1>
+  <p class="mission">A <b>value</b> is a piece of data, like <code>500.00</code> or <code>"TXN-1042"</code>. A <b>variable</b> is a label stuck on a box that holds one value. Move labels, swap boxes, and learn the one symbol everyone mixes up.</p>
+</div></header>
+<main>
+
+<section class="station">
+  <h2><span class="n">1</span>Update a balance, swap two banks</h2>
+  <p class="lead">Step through it and watch memory. A refund lowers the merchant's balance, then PayOps swaps which bank is primary and which is backup.</p>
+  <div class="w-step" data-file="payops/balances.py">
+<textarea>
+merchant_balance = 500.00
+refund = 45.50
+merchant_balance = merchant_balance - refund
+print("Balance:", merchant_balance)
+
+primary_bank = "BankNorth"
+backup_bank = "BankSouth"
+spare = primary_bank
+primary_bank = backup_bank
+backup_bank = spare
+print("Primary:", primary_bank)
+print("Backup:", backup_bank)
+</textarea>
+  </div>
+  <p class="small">Line 3 reads the old balance, subtracts, and puts the result back under the same label. For the swap, you need a <code>spare</code> box: if line 9 ran first with no spare, the name <code>"BankNorth"</code> would be lost for good.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">2</span><code>=</code> stores, <code>==</code> asks</h2>
+  <p class="lead">One <code>=</code> means "store this". Two, <code>==</code>, means "are these the same?" and the answer is <code>True</code> or <code>False</code>. Predict the output.</p>
+  <div class="w-predict" data-file="payops/status.py" data-options="False\nTrue|declined\ndeclined|True\nTrue">
+<textarea>
+status = "approved"
+print(status == "declined")
+status = "declined"
+print(status == "declined")
+</textarea>
+    <p class="q">What will this print?</p>
+    <div class="explain">Line 2 asks a question: is <code>status</code> the same as "declined"? Not yet, so <code>False</code>. Line 3 stores a new value. Line 4 asks again: now <code>True</code>. A <code>==</code> line never changes anything in memory; it only answers.</div>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">3</span>Ask a value to do something</h2>
+  <p class="lead">A dot after a value means "ask this value to do something". <code>merchant_name.upper()</code> asks the text for an upper-case copy. Run it, then try <code>.lower()</code>, or change <code>"TXN"</code> to <code>"REF"</code>.</p>
+  <div class="w-run" data-file="payops/merchant.py">
+<textarea>
+merchant_name = "corner coffee ltd"
+txn_id = "TXN-1042"
+
+print(merchant_name.upper())
+print(merchant_name.title())
+print(txn_id.startswith("TXN"))
+print(txn_id.replace("TXN-", ""))
+print(merchant_name == "Corner Coffee Ltd")
+</textarea>
+  </div>
+  <p class="small">The last line prints <code>False</code>: to Python, a capital C is a different letter. This is why a merchant lookup can "find nothing" when the name is clearly there.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">4</span>Naming labels</h2>
+  <p class="lead">Rules Python enforces: letters, digits and <code>_</code> only, no spaces, and no digit at the start. Habit everyone follows: <b>snake_case</b> (lower case words joined by underscores) and names that say what is inside.</p>
+  <div class="w-quiz" data-correct="2" data-options="merchant name|2nd_merchant|merchant_name|m" data-why="A space splits it into two names; Python sees merchant and name and stops with a SyntaxError.|Names can't start with a digit. Python rejects it.|Valid and clear. Anyone reading the code knows what's in the box.|Python accepts it, but a reader has to guess. In a 500-line file, m is a puzzle.">You need a label for the merchant's trading name. Which is the best choice?</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">5</span>Same idea, other languages</h2>
+  <p class="lead">Hover the colours. The ideas carry across; the spelling and the naming habit change.</p>
+  <div class="w-lens">
+<pre data-lang="Python">
+⟦1|merchant_name = "corner coffee"⟧
+⟦2|balance = 500.00⟧
+⟦3|balance = balance - 45.50⟧
+⟦4|print(balance == 454.50)⟧
+⟦5|print(merchant_name.upper())⟧
+</pre>
+<pre data-lang="JavaScript">
+⟦1|const merchantName = "corner coffee";⟧
+⟦2|let balance = 500.00;⟧
+⟦3|balance = balance - 45.50;⟧
+⟦4|console.log(balance === 454.50);⟧
+⟦5|console.log(merchantName.toUpperCase());⟧
+</pre>
+<pre data-lang="Java">
+public class Balances {
+  public static void main(String[] args) {
+    ⟦1|String merchantName = "corner coffee";⟧
+    ⟦2|double balance = 500.00;⟧
+    ⟦3|balance = balance - 45.50;⟧
+    ⟦4|System.out.println(balance == 454.50);⟧
+    ⟦5|System.out.println(merchantName.toUpperCase());⟧
+  }
+}
+</pre>
+<ul class="legend"><li data-k="1">create a label holding text</li><li data-k="2">create a label holding a number</li><li data-k="3">overwrite it</li><li data-k="4">compare: true or false</li><li data-k="5">ask the value to do something</li></ul>
+  </div>
+  <p class="small">JavaScript and Java name things in <b>camelCase</b> (<code>merchantName</code>). JavaScript compares with <code>===</code>, three signs, to be strict. Python prints <code>True</code>; the others print <code>true</code>.</p>
+</section>
+
+<section class="station">
+  <h2><span class="n">6</span>Spot the bug</h2>
+  <p class="lead">No crash this time. The program runs, but the balance is wrong. Run it, click the faulty line, fix it.</p>
+  <div class="w-bug" data-file="payops/balances.py" data-line="3" data-expect="Balance after refund: 454.5" data-hints="The refund never reaches the balance. Which line was meant to change it?|Look at line 3 symbol by symbol. Is it storing, or asking a question?|Line 3 uses == (compare) where it needs = (store). It works out True or False and throws the answer away.">
+<textarea>
+balance = 500.00
+refund = 45.50
+balance == balance - refund
+print("Balance after refund:", balance)
+</textarea>
+<textarea class="fix">
+balance = 500.00
+refund = 45.50
+balance = balance - refund
+print("Balance after refund:", balance)
+</textarea>
+    <p class="q">The merchant should see 454.5 after the refund. Find and fix the line.</p>
+  </div>
+  <div class="ba"><b>FDE habit:</b> bugs that crash are the easy ones. Bugs that run and print a believable wrong number reach customers. Always check one result by hand.</div>
+</section>
+
+<section class="station">
+  <h2><span class="n">7</span>Use your AI tool on it</h2>
+  <div class="w-ai">
+    <p class="prompt">Review the variable names in this file. For each one, say what value it holds and whether the name makes that clear to a business reader. Suggest a clearer snake_case name only where it really helps. Do not change any logic.</p>
+    <ul><li>Did it keep every <code>=</code> and <code>==</code> exactly as they were?</li><li>Are the suggested names snake_case, with no spaces?</li><li>If you rename, the name must change on every line that uses it. Did it say so?</li></ul>
+  </div>
+</section>
+
+<section class="station">
+  <h2><span class="n">8</span>Explain it back</h2>
+  <p class="lead">Two sentences each. If you can say it simply, you understand it.</p>
+  <div class="w-explain"></div>
+  <div class="w-done"></div>
+</section>
+
+</main>
+<script src="../assets/engine.js"></script>
+</body>
+</html>
