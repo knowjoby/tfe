@@ -11,16 +11,24 @@
 <body data-stage="0">
 <header class="top"><div class="in">
   <h1>Stage 0: Set up your workbench</h1>
-  <p class="mission">Before you can read a customer's code, you need the same tools every engineer has: a terminal, git, an editor, Docker and your AI assistant.</p>
-  <div class="outcome"><b>By the end:</b> a real repository is cloned on your Mac and open in your editor.</div>
-  <div class="meta"><span>About 60–90 minutes, mostly downloads</span><span>Written for a Mac</span></div>
+  <p class="mission">Before you can read a customer's code, you need the same tools every engineer has: a terminal, git, an editor, Docker and your AI assistant. You can set them up on your Mac, or use a ready-made computer in GitHub's cloud.</p>
+  <div class="outcome"><b>By the end:</b> a real repository is open in VS Code, on your Mac or in a codespace, with Docker ready to run it.</div>
+  <div class="meta"><span>Mac: about 60–90 minutes, mostly downloads</span><span>Codespaces: about 15 minutes</span></div>
 </div></header>
 <main>
 
 <section class="station">
+  <div class="where-pick">
+    <h2>Where will you run the code?</h2>
+    <p>Both give you the same VS Code, the same terminal and the same commands. Pick one; every stage then shows the steps for your choice, and you can switch at any time.</p>
+    <p class="small"><b>Not sure?</b> Start with Codespaces: it works straight away. Set up your Mac later, because many customers will expect you to run their code locally.</p>
+  </div>
+</section>
+
+<section class="station">
   <h2>Steps</h2>
 
-  <div class="step"><div class="sn">1</div><div>
+  <div class="step" data-only="mac"><div class="sn"></div><div>
     <h3>Open the terminal and find your way around</h3>
     <p>The terminal is a window where you type commands instead of clicking. Press <b>Cmd + Space</b>, type <b>Terminal</b>, press Enter. Then type each line below and press Enter after it.</p>
     <div class="cmd"><span class="lbl">Terminal</span><pre>pwd
@@ -32,7 +40,7 @@ pwd</pre></div>
     <div class="see">You should see your position change to something like <code>/Users/yourname/code</code>.</div>
   </div></div>
 
-  <div class="step"><div class="sn">2</div><div>
+  <div class="step" data-only="mac"><div class="sn"></div><div>
     <h3>Install Homebrew, the Mac's installer for developer tools</h3>
     <p>Homebrew installs the other tools with one command each. This is the official install line from <a href="https://brew.sh" target="_blank" rel="noopener">brew.sh</a>. It asks for your Mac password; typing shows nothing, that's normal.</p>
     <div class="cmd"><span class="lbl">Terminal</span><pre>/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</pre></div>
@@ -40,7 +48,7 @@ pwd</pre></div>
     <div class="cmd"><span class="lbl">Terminal</span><pre>brew --version</pre></div>
   </div></div>
 
-  <div class="step"><div class="sn">3</div><div>
+  <div class="step" data-only="mac"><div class="sn"></div><div>
     <h3>Set up git, the tool that downloads and tracks code</h3>
     <p>Git keeps the full history of a codebase. If your Mac asks to install "command line developer tools", say yes and wait. Then tell git who you are (use your own name and email):</p>
     <div class="cmd"><span class="lbl">Terminal</span><pre>git --version
@@ -48,14 +56,14 @@ git config --global user.name "Your Name"
 git config --global user.email "you@example.com"</pre></div>
   </div></div>
 
-  <div class="step"><div class="sn">4</div><div>
+  <div class="step" data-only="mac"><div class="sn"></div><div>
     <h3>Install VS Code, your editor</h3>
     <div class="cmd"><span class="lbl">Terminal</span><pre>brew install --cask visual-studio-code</pre></div>
     <p>Open VS Code, press <b>Cmd + Shift + P</b>, type <b>Shell Command: Install 'code' command in PATH</b> and press Enter. This lets you open any folder from the terminal. Check it:</p>
     <div class="cmd"><span class="lbl">Terminal</span><pre>code --version</pre></div>
   </div></div>
 
-  <div class="step"><div class="sn">5</div><div>
+  <div class="step" data-only="mac"><div class="sn"></div><div>
     <h3>Install Docker Desktop, which runs apps in sealed boxes</h3>
     <p>Most real projects need a database and other services. Docker starts all of them for you in containers: sealed boxes with everything the app needs inside, so you don't install a database by hand. This download is large.</p>
     <div class="cmd"><span class="lbl">Terminal</span><pre>brew install --cask docker-desktop</pre></div>
@@ -64,19 +72,62 @@ git config --global user.email "you@example.com"</pre></div>
 docker compose version</pre></div>
   </div></div>
 
-  <div class="step"><div class="sn">6</div><div>
+  <div class="step" data-only="mac"><div class="sn"></div><div>
     <h3>Install Python</h3>
     <p>The practice app brings its own Python inside Docker, but you'll want Python on your Mac for small experiments and the Concept Library.</p>
     <div class="cmd"><span class="lbl">Terminal</span><pre>brew install python
 python3 --version</pre></div>
   </div></div>
 
-  <div class="step"><div class="sn">7</div><div>
-    <h3>Set up your AI coding assistant</h3>
-    <p>Pick the one you use and follow its official setup: <a href="https://github.com/features/copilot" target="_blank" rel="noopener">GitHub Copilot</a> (an extension inside VS Code), <a href="https://www.anthropic.com/claude-code" target="_blank" rel="noopener">Claude Code</a> (runs in the terminal) or <a href="https://factory.ai" target="_blank" rel="noopener">Factory Droid</a>. You'll use it from Stage 1 onwards, always with the habit: <b>ask it to explain, then check what it says against the files</b>.</p>
+    <div class="step" data-only="cs"><div class="sn"></div><div>
+    <h3>Create a codespace for the practice repo</h3>
+    <p>A codespace is a computer in GitHub's cloud with VS Code, git, Python and Docker already installed. Signed in to GitHub, open the practice repository:</p>
+    <div class="cmd"><span class="lbl">Browser</span><pre>https://github.com/testdrivenio/fastapi-tdd-docker</pre></div>
+    <p>Click the green <b>Code</b> button, open the <b>Codespaces</b> tab and click <b>Create codespace on main</b>. After a minute or two, VS Code opens in your browser with the project's folders on the left.</p>
+    <p class="why">This repository isn't yours, but you can read and run it freely in your codespace. If you ever try to save changes back, GitHub offers to make your own copy of it first (a <b>fork</b>).</p>
   </div></div>
 
-  <div class="step"><div class="sn">8</div><div>
+  <div class="step" data-only="cs"><div class="sn"></div><div>
+    <h3>Open the terminal and find your way around</h3>
+    <p>The terminal is where you type commands instead of clicking. It's the panel at the bottom of VS Code. If you can't see it, open the menu (☰ at the top left), then <b>Terminal → New Terminal</b>. Type each line and press Enter:</p>
+    <div class="cmd"><span class="lbl">Codespace terminal</span><pre>pwd
+ls
+cd project
+pwd
+cd ..</pre></div>
+    <p class="why"><code>pwd</code> prints which folder you're in. <code>ls</code> lists what's in it. <code>cd</code> moves you into a folder; <code>cd ..</code> moves you back up one.</p>
+    <div class="see">You start in <code>/workspaces/fastapi-tdd-docker</code>, the repo's folder, and <code>ls</code> shows files like <code>docker-compose.yml</code> and <code>project</code>.</div>
+  </div></div>
+
+  <div class="step" data-only="cs"><div class="sn"></div><div>
+    <h3>Freeze the repo at the version these guides describe</h3>
+    <p>The codespace has the latest version of the code. This line moves it to the exact version these pages describe, so nothing changes under your feet:</p>
+    <div class="cmd"><span class="lbl">Codespace terminal</span><pre>git checkout 16433b6621e9afd801de8eba9738a6bfefb1f601</pre></div>
+    <div class="see">Git prints a warning about a <b>"detached HEAD"</b>. That's expected: it just means you're looking at a fixed point in history rather than the latest version.</div>
+  </div></div>
+
+  <div class="step" data-only="cs"><div class="sn"></div><div>
+    <h3>Check that Docker is ready</h3>
+    <p>Docker starts an app and its database in sealed boxes called <b>containers</b>. GitHub's standard codespace has it built in:</p>
+    <div class="cmd"><span class="lbl">Codespace terminal</span><pre>docker --version
+docker compose version</pre></div>
+    <div class="see">Both print a version number. Nothing to install.</div>
+  </div></div>
+
+  <div class="step" data-only="cs"><div class="sn"></div><div>
+    <h3>Add the Python extension</h3>
+    <p>Click the <b>Extensions</b> icon on the left (four small squares), search for <b>Python</b>, and install the one published by <b>Microsoft</b>. It lets VS Code follow Python code from file to file, which you'll need in Stage 3.</p>
+  </div></div>
+
+<div class="step"><div class="sn"></div><div>
+    <h3>Set up your AI coding assistant</h3>
+    <p>Pick the one you use and follow its official setup: <a href="https://github.com/features/copilot" target="_blank" rel="noopener">GitHub Copilot</a> (an extension inside VS Code), <a href="https://www.anthropic.com/claude-code" target="_blank" rel="noopener">Claude Code</a> (runs in the terminal) or <a href="https://factory.ai" target="_blank" rel="noopener">Factory Droid</a>.</p>
+    <p data-only="cs">In a codespace, Copilot works once you're signed in. Tools that run in the terminal, such as Claude Code or Droid, are installed inside the codespace itself, using their official instructions.</p>
+    <p class="small">Copilot is a separate subscription from GitHub Pro (there is also a free tier). Check yours under GitHub <b>Settings → Copilot</b>.</p>
+    <p> You'll use it from Stage 1 onwards, always with the habit: <b>ask it to explain, then check what it says against the files</b>.</p>
+  </div></div>
+
+  <div class="step" data-only="mac"><div class="sn"></div><div>
     <h3>Clone your first real repository</h3>
     <p>"Cloning" downloads a full copy of a repository, with its history. This is the small, real Python app you'll use for Stages 1 to 4. The <code>git checkout</code> line freezes it at the exact version these guides describe, so nothing moves under your feet.</p>
     <div class="cmd"><span class="lbl">Terminal</span><pre>cd ~/code
@@ -85,6 +136,14 @@ cd fastapi-tdd-docker
 git checkout 16433b6621e9afd801de8eba9738a6bfefb1f601
 code .</pre></div>
     <div class="see">Git prints a warning about a <b>"detached HEAD"</b>. That's expected: it just means you're looking at a fixed point in history rather than the latest version. VS Code then opens with the project's folders on the left.</div>
+  </div></div>
+
+  <div class="step" data-only="cs"><div class="sn"></div><div>
+    <h3>Stop the codespace when you finish</h3>
+    <p>A running codespace uses your monthly allowance. GitHub Pro includes 180 core hours a month; the standard 2-core codespace uses 2 of those per hour, so about 90 hours of actual use. A codespace stops itself after 30 minutes without activity, but stopping it yourself is a good habit:</p>
+    <div class="cmd"><span class="lbl">Browser</span><pre>https://github.com/codespaces</pre></div>
+    <p>Click <b>…</b> next to your codespace, then <b>Stop codespace</b>. To come back, open the same page and click its name: your files and changes are still there.</p>
+    <p class="why">By default, GitHub deletes a stopped codespace after 30 days without use. That's fine for a practice repo: you can always create a new one.</p>
   </div></div>
 </section>
 
@@ -97,32 +156,36 @@ code .</pre></div>
     <div><b>Commit</b><p>One saved change in the history, with an ID like <code>16433b6</code>. You checked out one specific commit.</p></div>
     <div><b>Package manager</b><p>A tool that installs software for you. Homebrew does it for your Mac; every programming language has its own (you'll meet <code>pip</code> for Python in Stage 1).</p></div>
     <div><b>Container</b><p>A sealed box running one part of an app, such as the web app or its database. Docker runs them. More in Stage 2.</p></div>
+    <div><b>Codespace</b><p>A computer in GitHub's cloud with VS Code and Docker ready, opened in your browser. Same commands as a Mac; customers often give FDEs environments like this.</p></div>
   </div>
 </section>
 
 <section class="station">
   <h2>Ask your AI assistant</h2>
-  <div class="w-ai"><p class="prompt">I'm a business analyst who has never coded. I just ran these commands: pwd, ls, mkdir -p ~/code, cd ~/code, git clone &lt;address&gt;, git checkout &lt;commit id&gt;. Explain in plain English what each one did, and what "detached HEAD" means. Keep it short.</p>
-    <ul><li>Does its explanation of each command match what you saw happen?</li><li>Did it say "detached HEAD" is harmless here? If it tells you to fix it, it misunderstood.</li></ul></div>
+  <div class="w-ai"><p class="prompt">I'm a business analyst who has never coded. Explain in plain English what these commands do: pwd, ls, cd, git clone &lt;address&gt; and git checkout &lt;commit id&gt;. Then explain what "detached HEAD" means. Keep it short.</p>
+    <ul><li>Does its explanation of each command match what you saw happen when you ran them?</li><li>Did it say "detached HEAD" is harmless here? If it tells you to fix it, it misunderstood.</li></ul></div>
 </section>
 
 <section class="station">
   <h2>If something goes wrong</h2>
   <div class="scroll"><table class="trouble"><thead><tr><th>You see</th><th>What it means and what to do</th></tr></thead><tbody>
-    <tr><td>zsh: command not found: brew</td><td>Homebrew is installed but your terminal can't find it. Run the "Next steps" lines Homebrew printed, then open a new terminal window.</td></tr>
-    <tr><td>xcrun: error: invalid active developer path</td><td>Apple's developer tools are missing. Run <code>xcode-select --install</code> and follow the prompt.</td></tr>
-    <tr><td>zsh: command not found: code</td><td>Repeat the "Shell Command: Install 'code' command in PATH" step inside VS Code, then open a new terminal.</td></tr>
-    <tr><td>Cannot connect to the Docker daemon</td><td>Docker Desktop isn't running. Open it from Applications and wait until it says it's running.</td></tr>
-    <tr><td>fatal: destination path 'fastapi-tdd-docker' already exists</td><td>You cloned it before. Just <code>cd fastapi-tdd-docker</code> and carry on.</td></tr>
+    <tr data-only="mac"><td>zsh: command not found: brew</td><td>Homebrew is installed but your terminal can't find it. Run the "Next steps" lines Homebrew printed, then open a new terminal window.</td></tr>
+    <tr data-only="mac"><td>xcrun: error: invalid active developer path</td><td>Apple's developer tools are missing. Run <code>xcode-select --install</code> and follow the prompt.</td></tr>
+    <tr data-only="mac"><td>zsh: command not found: code</td><td>Repeat the "Shell Command: Install 'code' command in PATH" step inside VS Code, then open a new terminal.</td></tr>
+    <tr data-only="mac"><td>Cannot connect to the Docker daemon</td><td>Docker Desktop isn't running. Open it from Applications and wait until it says it's running.</td></tr>
+    <tr data-only="mac"><td>fatal: destination path 'fastapi-tdd-docker' already exists</td><td>You cloned it before. Just <code>cd fastapi-tdd-docker</code> and carry on.</td></tr>
+    <tr data-only="cs"><td>No Codespaces tab under the Code button</td><td>You're not signed in to GitHub. Sign in and reload the page.</td></tr>
+    <tr data-only="cs"><td>The codespace shows "Stopped" or asks to restart</td><td>It timed out after 30 minutes without activity. Click to restart it; your files are still there.</td></tr>
+    <tr data-only="cs"><td>I can't see the terminal</td><td>Menu (☰) → Terminal → New Terminal, or press Ctrl + ` (the key above Tab).</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="station">
   <h2>Done when</h2>
   <ul class="check">
-    <li><code>brew --version</code>, <code>git --version</code>, <code>code --version</code> and <code>docker compose version</code> all print a version</li>
+    <li><code>git --version</code> and <code>docker compose version</code> print a version (on a Mac, <code>brew --version</code> and <code>code --version</code> too)</li>
     <li>Your AI assistant is installed and answers a question</li>
-    <li>The repository is cloned in <code>~/code/fastapi-tdd-docker</code> and open in VS Code</li>
+    <li>The practice repo is open in VS Code, frozen at version <code>16433b6</code> (on your Mac in <code>~/code/fastapi-tdd-docker</code>, or in your codespace)</li>
     <li>You can explain what <code>pwd</code>, <code>ls</code> and <code>cd</code> do</li>
   </ul>
 </section>

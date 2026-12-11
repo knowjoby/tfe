@@ -12,25 +12,34 @@
 <header class="top"><div class="in">
   <h1>Stage 2: Run it and call it</h1>
   <p class="mission">Reading only gets you so far. An FDE gets the customer's app running on their own machine on day one, then talks to it the way other systems do.</p>
-  <div class="outcome"><b>By the end:</b> the app and its database run on your Mac, you've called it, created data through it, and changed one of its settings.</div>
-  <div class="meta"><span>About 45 minutes</span><span>Needs Docker Desktop running</span></div>
+  <div class="outcome"><b>By the end:</b> the app and its database run on your Mac or in your codespace, you've called it, created data through it, and changed one of its settings.</div>
+  <div class="meta"><span>About 45 minutes</span><span>Needs Docker Desktop running, or your codespace open</span></div>
 </div></header>
 <main>
 
 <section class="station">
+  <div class="where-pick">
+    <h2>Where are you running the code?</h2>
+    <p class="small">The steps below change to match. You chose this in Stage 0; switch here at any time.</p>
+  </div>
+</section>
+
+<section class="station">
   <h2>Steps</h2>
 
-  <div class="step"><div class="sn">1</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Build and start everything</h3>
-    <p>Open Docker Desktop first. Then, in the terminal:</p>
-    <div class="cmd"><span class="lbl">Terminal</span><pre>cd ~/code/fastapi-tdd-docker
+    <p data-only="mac">Open Docker Desktop first. Then, in the terminal:</p>
+    <div class="cmd" data-only="mac"><span class="lbl">Terminal</span><pre>cd ~/code/fastapi-tdd-docker
 docker compose up -d --build</pre></div>
+    <p data-only="cs">Open your codespace (at github.com/codespaces, click its name). Its terminal already starts in the repo's folder:</p>
+    <div class="cmd" data-only="cs"><span class="lbl">Codespace terminal</span><pre>docker compose up -d --build</pre></div>
     <p class="why"><code>--build</code> follows each <code>Dockerfile</code> to build a ready-to-run package of each service, called an <b>image</b>. Inside it, <code>pip</code> installs every library from the manifest you read in Stage 1. <code>up</code> starts a container from each image; <code>-d</code> runs them in the background. The first time takes a few minutes.</p>
     <div class="cmd"><span class="lbl">Terminal</span><pre>docker compose ps</pre></div>
     <div class="see">Two services listed, <code>web</code> and <code>web-db</code>, both running. <code>web</code> shows <code>0.0.0.0:8004-&gt;8000/tcp</code>.</div>
   </div></div>
 
-  <div class="step"><div class="sn">2</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Create the database tables</h3>
     <p>The database starts empty: no tables yet. The team's migrations create them. Run the migration tool inside the web container:</p>
     <div class="cmd"><span class="lbl">Terminal</span><pre>docker compose exec web aerich upgrade</pre></div>
@@ -38,21 +47,27 @@ docker compose up -d --build</pre></div>
     <div class="see">A success message that names the migration file it applied.</div>
   </div></div>
 
-  <div class="step"><div class="sn">3</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Call the app for the first time</h3>
-    <p>Open this address in your browser:</p>
-    <div class="cmd"><span class="lbl">Browser</span><pre>http://localhost:8004/ping</pre></div>
+    <p data-only="mac">Open this address in your browser:</p>
+    <div class="cmd" data-only="mac"><span class="lbl">Browser</span><pre>http://localhost:8004/ping</pre></div>
+    <div data-only="cs">
+      <p>In a codespace, <code>localhost</code> means the codespace, not your own computer, so your browser needs a <b>forwarded address</b>. Open the <b>Ports</b> tab next to the terminal and find port <b>8004</b>. Hover over its forwarded address and click the globe icon (<b>Open in Browser</b>). Then add <code>/ping</code> to the end of the address.</p>
+      <div class="cmd"><span class="lbl">Browser (your codespace's name goes first)</span><pre>https://your-codespace-name-8004.app.github.dev/ping</pre></div>
+      <p class="why">Forwarded ports are private by default: only you can open them, and GitHub may ask you to sign in first.</p>
+    </div>
     <div class="see">The app answers with JSON:
 <pre>{"ping":"pong!","environment":"dev","testing":false}</pre></div>
-    <p class="why">Your browser sent an HTTP <b>GET</b> request (GET means "give me") to the path <code>/ping</code>. <code>localhost:8004</code> is your Mac; Docker forwards port 8004 to port 8000 inside the container, where the app listens. The answer is <b>JSON</b>: labelled values that any system can read. And <code>"environment":"dev"</code> came from <code>ENVIRONMENT=dev</code> in <code>docker-compose.yml</code>.</p>
-    <p>The same call from the terminal, the way systems call each other:</p>
+    <p class="why">Your browser sent an HTTP <b>GET</b> request (GET means "give me") to the path <code>/ping</code>. <code>localhost:8004</code> is the machine you're running on; Docker forwards port 8004 to port 8000 inside the container, where the app listens.<span data-only="cs"> In a codespace, GitHub forwards port 8004 once more, to the web address you opened.</span> The answer is <b>JSON</b>: labelled values that any system can read. And <code>"environment":"dev"</code> came from <code>ENVIRONMENT=dev</code> in <code>docker-compose.yml</code>.</p>
+    <p>The same call from the terminal, the way systems call each other (this works as it is in a codespace too, because the terminal runs inside it):</p>
     <div class="cmd"><span class="lbl">Terminal</span><pre>curl http://localhost:8004/ping</pre></div>
   </div></div>
 
-  <div class="step"><div class="sn">4</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Use the app's built-in API page</h3>
     <p>FastAPI generates a page listing every door the app has, and lets you try each one. Open:</p>
-    <div class="cmd"><span class="lbl">Browser</span><pre>http://localhost:8004/docs</pre></div>
+    <div class="cmd" data-only="mac"><span class="lbl">Browser</span><pre>http://localhost:8004/docs</pre></div>
+    <div class="cmd" data-only="cs"><span class="lbl">Browser: your forwarded address, ending in /docs</span><pre>https://your-codespace-name-8004.app.github.dev/docs</pre></div>
     <p>Open <b>POST /summaries/</b>, click <b>Try it out</b>, replace the example body with the line below and click <b>Execute</b>.</p>
     <div class="cmd"><span class="lbl">Request body</span><pre>{"url": "https://example.com"}</pre></div>
     <div class="see">Response code <b>201</b> (created) and a body with a new <code>id</code> and your <code>url</code>.</div>
@@ -60,14 +75,14 @@ docker compose up -d --build</pre></div>
     <p class="why">POST means "create this". 201, 404 and the familiar 200 ("OK") are <b>status codes</b>: the first thing to check whenever a call misbehaves.</p>
   </div></div>
 
-  <div class="step"><div class="sn">5</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Watch the logs</h3>
     <p>Logs are the app's running diary, and your main evidence when something breaks.</p>
     <div class="cmd"><span class="lbl">Terminal</span><pre>docker compose logs -f web</pre></div>
     <p>Refresh <code>/ping</code> in the browser and watch a new line appear, ending in <code>200 OK</code>. Press <b>Ctrl + C</b> to stop watching (the app keeps running).</p>
   </div></div>
 
-  <div class="step"><div class="sn">6</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Change a setting and see the effect</h3>
     <p>In VS Code, open <code>docker-compose.yml</code> and change <code>ENVIRONMENT=dev</code> to <code>ENVIRONMENT=staging</code>. Save. Then restart the app with its new settings:</p>
     <div class="cmd"><span class="lbl">Terminal</span><pre>docker compose up -d</pre></div>
@@ -76,10 +91,11 @@ docker compose up -d --build</pre></div>
 docker compose up -d</pre></div>
   </div></div>
 
-  <div class="step"><div class="sn">7</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Pause and resume</h3>
     <div class="cmd"><span class="lbl">Terminal</span><pre>docker compose stop
 docker compose start</pre></div>
+    <p class="why" data-only="cs">Stopping the codespace stops the containers too. When you reopen it, run <code>docker compose up -d</code> to start them again.</p>
     <p class="why"><code>stop</code> pauses both containers and keeps your data for Stage 4. <code>docker compose down</code> removes the containers instead; afterwards, expect an empty database and run step 2 again.</p>
   </div></div>
 </section>
@@ -88,7 +104,7 @@ docker compose start</pre></div>
   <h2>Concepts you'll meet</h2>
   <div class="concepts">
     <div><b>Image and container</b><p>An image is the packaged recipe; a container is one running copy of it. <code>docker compose</code> runs several together.</p></div>
-    <div><b>Port</b><p>A numbered door on a machine. <code>8004:8000</code> means "door 8004 on my Mac leads to door 8000 in the container".</p></div>
+    <div><b>Port</b><p>A numbered door on a machine. <code>8004:8000</code> means "door 8004 on this machine leads to door 8000 in the container".</p></div>
     <div><b>Environment variable</b><p>A named setting passed in from outside the code, like <code>ENVIRONMENT</code> or <code>DATABASE_URL</code>. Read in <code>project/app/config.py</code>.</p></div>
     <div><b>HTTP request</b><p>A verb (GET, POST, PUT, DELETE), a path (<code>/summaries/</code>), and sometimes a body. The reply has a status code and usually JSON.</p></div>
     <div><b>Status codes</b><p>2xx worked (200 OK, 201 created). 4xx the caller got something wrong (404 not found, 422 invalid data). 5xx the server broke.</p></div>
@@ -105,11 +121,14 @@ docker compose start</pre></div>
 <section class="station">
   <h2>If something goes wrong</h2>
   <div class="scroll"><table class="trouble"><thead><tr><th>You see</th><th>What it means and what to do</th></tr></thead><tbody>
-    <tr><td>Cannot connect to the Docker daemon</td><td>Docker Desktop isn't running. Open it and wait until it says it's running.</td></tr>
+    <tr data-only="mac"><td>Cannot connect to the Docker daemon</td><td>Docker Desktop isn't running. Open it and wait until it says it's running.</td></tr>
     <tr><td>port is already allocated</td><td>Something else on your Mac uses port 8004. In <code>docker-compose.yml</code> change <code>8004:8000</code> to <code>8005:8000</code>, run <code>docker compose up -d</code>, and use 8005 instead.</td></tr>
+    <tr data-only="cs"><td>Port 8004 isn't in the Ports tab</td><td>Run <code>docker compose ps</code> to check web is running. Then in the Ports tab click <b>Add Port</b> and type <code>8004</code>.</td></tr>
+    <tr data-only="cs"><td>The forwarded address shows an error page</td><td>The app may still be starting. Wait 20 seconds and reload. If it persists, read <code>docker compose logs web</code>: the last lines say why.</td></tr>
+    <tr data-only="cs"><td>docker compose says no configuration file provided</td><td>You're in the wrong folder. Run <code>cd /workspaces/fastapi-tdd-docker</code> and try again.</td></tr>
     <tr><td>relation "textsummary" does not exist</td><td>The tables were never created. Run step 2: <code>docker compose exec web aerich upgrade</code>.</td></tr>
     <tr><td>422 from POST /summaries/</td><td>The data broke the app's rules: the url must be a full web address starting with http:// or https://. The response body says which field.</td></tr>
-    <tr><td>The browser can't reach localhost:8004</td><td>Run <code>docker compose ps</code>. If web isn't running, read <code>docker compose logs web</code>: the last lines say why.</td></tr>
+    <tr data-only="mac"><td>The browser can't reach localhost:8004</td><td>Run <code>docker compose ps</code>. If web isn't running, read <code>docker compose logs web</code>: the last lines say why.</td></tr>
     <tr><td>summary stays empty</td><td>The background job couldn't read the page. Look in <code>docker compose logs web</code> for the error. It doesn't stop the rest of the app working.</td></tr>
   </tbody></table></div>
 </section>

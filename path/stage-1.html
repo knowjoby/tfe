@@ -37,14 +37,14 @@
 <section class="station">
   <h2>Steps</h2>
 
-  <div class="step"><div class="sn">1</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Look at the root folder first</h3>
     <p>The files at the top level are labels on the box. List everything, including hidden files (names starting with a dot):</p>
-    <div class="cmd"><span class="lbl">Terminal, inside ~/code/fastapi-tdd-docker</span><pre>ls -a</pre></div>
+    <div class="cmd"><span class="lbl">Terminal, inside the repo folder</span><pre>ls -a</pre></div>
     <div class="see">You'll see <code>.github</code>, <code>docker-compose.yml</code>, <code>project</code>, <code>release.sh</code>, <code>LICENSE</code> and a <code>README.md</code> that is just a title and a link. Already you know: there's automation (<code>.github</code>), it runs with Docker (<code>docker-compose.yml</code>), and the code lives in <code>project</code>.</div>
   </div></div>
 
-  <div class="step"><div class="sn">2</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Read the manifest: what is it built with?</h3>
     <p>In Python the manifest is usually <code>requirements.txt</code> or <code>pyproject.toml</code>. Open <code>project/requirements.txt</code>. Each line is a library the app needs. You don't need to know them all; you need to know what each one tells you.</p>
     <div class="scroll"><table class="trouble"><thead><tr><th>Line</th><th>What it tells you</th></tr></thead><tbody>
@@ -58,7 +58,7 @@
     <div class="see"><b>Conclusion so far:</b> a Python web API that stores data in PostgreSQL and fetches articles from the web.</div>
   </div></div>
 
-  <div class="step"><div class="sn">3</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Read <code>docker-compose.yml</code>: the closest thing to an architecture diagram</h3>
     <p>This file lists every service the app needs and how they connect. Two services: <b>web</b> (the app) and <b>web-db</b> (its database).</p>
     <div class="code-ex" data-file="docker-compose.yml" data-lines="1–23" data-mark="3,5,9,13,18">
@@ -92,7 +92,7 @@ services:
     <ol class="flow"><li>You (browser) → <code>localhost:8004</code></li><li><b>web</b>: the Python app, inside a container</li><li><b>web-db</b>: PostgreSQL, inside its own container, reached via <code>DATABASE_URL</code></li></ol>
   </div></div>
 
-  <div class="step"><div class="sn">4</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Find the entry point</h3>
     <p>The compose command says <code>uvicorn app.main:app</code>. Read it as: <b>in the <code>app</code> folder, the file <code>main.py</code>, the thing named <code>app</code></b>. Open <code>project/app/main.py</code>:</p>
     <div class="code-ex" data-file="project/app/main.py" data-start="11" data-lines="11–23" data-mark="12,13,14,21">
@@ -116,21 +116,21 @@ init_db(app)
     <p class="why">Entry-point signals that work in Python: a <code>main.py</code> or <code>app.py</code>, a line like <code>app = FastAPI()</code> or <code>Flask(__name__)</code>, or the command in <code>docker-compose.yml</code> or the <code>Dockerfile</code>.</p>
   </div></div>
 
-  <div class="step"><div class="sn">5</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Map every folder to a zone</h3>
     <p>Here is the same repo, colour-coded by zone with an expert's note on each part. Click through it with VS Code open beside it and find each item in your own copy.</p>
     <div class="rmap" data-repo="tdd-docker"></div>
     <p class="why">Three surprises an expert would point out: <code>pyproject.toml</code> here holds tool settings, not the dependency list; <code>entrypoint.sh</code> only waits for the database (it's not the entry point); and <code>summarizer.py</code> reaches out to the web, so it's an integration.</p>
   </div></div>
 
-  <div class="step"><div class="sn">6</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Know what to ignore</h3>
     <p>Once you run things, new folders appear: <code>.venv/</code>, <code>__pycache__/</code>, <code>.pytest_cache/</code>. Tools generate them. Never read or edit them. In other languages the equivalents are <code>node_modules/</code>, <code>dist/</code>, <code>build/</code> and <code>target/</code>.</p>
   </div></div>
 
-  <div class="step"><div class="sn">7</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Write your orientation note</h3>
-    <p>This is the first thing an FDE produces on a new codebase. In VS Code create a file <code>~/code/notes/fastapi-tdd-docker.md</code> and fill this in from what you found:</p>
+    <p>This is the first thing an FDE produces on a new codebase. Create a notes file where you keep your own work, outside the practice repo (for example <code>~/code/notes/fastapi-tdd-docker.md</code> on your Mac, or your usual notes app), and fill this in from what you found:</p>
     <div class="cmd"><span class="lbl">Template</span><pre>What it is:
 Built with:
 How it runs:
@@ -162,7 +162,7 @@ Open questions:  </pre></div>
 <section class="station">
   <h2>If something goes wrong</h2>
   <div class="scroll"><table class="trouble"><thead><tr><th>You see</th><th>What it means and what to do</th></tr></thead><tbody>
-    <tr><td>I can't see .github or other dot files</td><td>They're hidden. Use <code>ls -a</code>. In Finder, press Cmd + Shift + . (full stop).</td></tr>
+    <tr><td>I can't see .github or other dot files</td><td>They're hidden. Use <code>ls -a</code>. On a Mac, in Finder, press Cmd + Shift + . (full stop). VS Code's file list shows them anyway.</td></tr>
     <tr><td>My files look different from this page</td><td>You may be on the latest version. Run <code>git checkout 16433b6621e9afd801de8eba9738a6bfefb1f601</code> inside the repo.</td></tr>
   </tbody></table></div>
 </section>

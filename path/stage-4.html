@@ -20,14 +20,14 @@
 <section class="station">
   <h2>Steps</h2>
 
-  <div class="step"><div class="sn">1</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Open the database console</h3>
     <p><code>psql</code> is PostgreSQL's command-line console. Run it inside the database container, as the <code>postgres</code> user:</p>
     <div class="cmd"><span class="lbl">Terminal</span><pre>docker compose exec web-db psql -U postgres</pre></div>
     <div class="see">The prompt changes to <code>postgres=#</code>. You're now typing to the database, not your Mac. Commands that start with a backslash are console shortcuts; everything else is SQL.</div>
   </div></div>
 
-  <div class="step"><div class="sn">2</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Find the right database and its tables</h3>
     <p>One database server can hold several databases. List them, connect to the app's one, then list its tables:</p>
     <div class="cmd"><span class="lbl">psql</span><pre>\l
@@ -37,7 +37,7 @@
     <p class="why">Remember <code>DATABASE_URL=…/web_dev</code> in <code>docker-compose.yml</code>? That's how the app knows to use this database.</p>
   </div></div>
 
-  <div class="step"><div class="sn">3</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Look at the table's structure</h3>
     <div class="cmd"><span class="lbl">psql</span><pre>\d textsummary</pre></div>
     <div class="see">Four columns: <code>id</code> (integer), <code>url</code> (text), <code>summary</code> (text), <code>created_at</code> (timestamp with time zone), and a line saying <code>id</code> is the <b>PRIMARY KEY</b>.</div>
@@ -50,7 +50,7 @@
     </tbody></table></div>
   </div></div>
 
-  <div class="step"><div class="sn">4</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Ask questions in SQL</h3>
     <p>SQL is the language every relational database understands. These are read-only questions: they change nothing. End each one with a semicolon.</p>
     <div class="cmd"><span class="lbl">psql</span><pre>SELECT * FROM textsummary;
@@ -61,7 +61,7 @@ SELECT * FROM textsummary WHERE id = 1;</pre></div>
     <div class="see">The summary you created in Stage 2 is there, with the id the API gave you.</div>
   </div></div>
 
-  <div class="step"><div class="sn">5</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Watch the API change the data</h3>
     <p>Keep psql open. In the browser at <code>http://localhost:8004/docs</code>:</p>
     <ul>
@@ -72,7 +72,7 @@ SELECT * FROM textsummary WHERE id = 1;</pre></div>
     <p class="why">This is the full loop you traced in Stage 3: API door → crud code → the class → a row in this table. Create, read, update, delete (CRUD for short) is what most business apps do all day.</p>
   </div></div>
 
-  <div class="step"><div class="sn">6</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Read the migration that made the table</h3>
     <p>Quit psql with <code>\q</code>. In VS Code open the file in <code>project/migrations/models/</code>. Its <code>upgrade</code> section contains the SQL that created both tables:</p>
     <div class="code-ex" data-file="project/migrations/models/0_20250421234125_init.py" data-start="6" data-lines="6–11">

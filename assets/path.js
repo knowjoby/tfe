@@ -4,7 +4,7 @@ const {esc, hl, load, save} = window.FDE;
 const STAGES = [
   {t: 'Set up', o: 'Clone a repository and open it in your editor.'},
   {t: 'Orient', o: 'Say what an app is and how it is organised, without a README.'},
-  {t: 'Run it', o: 'Start the app on your laptop and call it.'},
+  {t: 'Run it', o: 'Start the app, on your Mac or in Codespaces, and call it.'},
   {t: 'Read it', o: 'Follow one request through the code, file by file.'},
   {t: 'See the data', o: 'Look inside the database and connect rows to code.'},
   {t: 'Break and fix', o: 'Debug real failures from logs, with your AI tool.'},
@@ -92,7 +92,18 @@ async function repoMaps() {
   }
 }
 
+function wherePick() {
+  const set = v => { document.body.dataset.where = v; document.querySelectorAll('.where-pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); };
+  document.querySelectorAll('.where-pick').forEach(w => {
+    const b = el('div', 'wp-b', `<button type="button" data-v="mac">On my Mac<small>Install Docker Desktop and run everything locally</small></button><button type="button" data-v="cs">In GitHub Codespaces<small>Nothing to install: VS Code and Docker run in the cloud</small></button>`);
+    b.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; const s = load(); s.where = t.dataset.v; save(s); set(t.dataset.v); });
+    w.appendChild(b);
+  });
+  set(load().where || 'mac');
+}
+
 function init() {
+  wherePick();
   const n = document.body.dataset.stage;
   if (n != null) { chrome(+n); checklists(+n); }
   copyButtons(); excerpts(); repoMaps();

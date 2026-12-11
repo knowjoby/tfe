@@ -4,7 +4,7 @@ A step-by-step pathway that takes a business analyst who has never written code 
 
 **Open it:** https://knowjoby.github.io/towards-forward-engineer/
 
-The work happens in a real open-source repository on your own laptop, with your own AI coding tool. This site is the map beside you: each stage has one outcome, short steps, the concepts you'll meet, AI prompts to try (and check), and a "done when" checklist.
+The work happens in a real open-source repository, on your own laptop or in GitHub Codespaces, with your own AI coding tool. This site is the map beside you: each stage has one outcome, short steps, the concepts you'll meet, AI prompts to try (and check), and a "done when" checklist.
 
 - `path/`: one page per pathway stage (Basics: stages 0–4 are ready)
 - `labs/`: the Concept Library, short hands-on lessons with Python running in the browser

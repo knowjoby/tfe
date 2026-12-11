@@ -34,12 +34,12 @@
 <section class="station">
   <h2>Steps</h2>
 
-  <div class="step"><div class="sn">1</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Start at the entry point</h3>
     <p>In <code>project/app/main.py</code>, line 14–15 plugs in the summaries routes with <code>prefix="/summaries"</code>. Every door in that file now starts with <code>/summaries</code>. In VS Code, hold <b>Cmd</b> and click <code>summaries</code> on line 5 to jump to the file. That jump, "go to definition", is your main navigation tool.</p>
   </div></div>
 
-  <div class="step"><div class="sn">2</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Find the door</h3>
     <div class="code-ex" data-file="project/app/api/summaries.py" data-start="32" data-lines="32–41" data-mark="32,36,38,40">
 <textarea>
@@ -59,7 +59,7 @@ async def create_summary(
     <p class="why"><code>async</code> and <code>await</code> mean "this can wait for slow things, like the database, without blocking other requests". When reading, you can mostly ignore them.</p>
   </div></div>
 
-  <div class="step"><div class="sn">3</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>See the contract</h3>
     <p>Line 34 says the incoming data must match <code>SummaryPayloadSchema</code>. Cmd-click it:</p>
     <div class="code-ex" data-file="project/app/models/pydantic.py" data-start="4" data-lines="4–5" data-mark="5">
@@ -71,7 +71,7 @@ class SummaryPayloadSchema(BaseModel):
     </div>
   </div></div>
 
-  <div class="step"><div class="sn">4</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Follow it into the data code</h3>
     <div class="code-ex" data-file="project/app/api/crud.py" data-start="23" data-lines="23–26" data-mark="24,25,26">
 <textarea>
@@ -84,7 +84,7 @@ async def post(payload: SummaryPayloadSchema) -> int:
     </div>
   </div></div>
 
-  <div class="step"><div class="sn">5</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Meet the class that is a table</h3>
     <div class="code-ex" data-file="project/app/models/tortoise.py" data-start="5" data-lines="5–8" data-mark="5,6,7,8">
 <textarea>
@@ -98,12 +98,12 @@ class TextSummary(models.Model):
     <div class="ba"><b>As a BA:</b> this is an entity from your data model ("Text summary: url, summary, created date"), written so the code and the database both understand it.</div>
   </div></div>
 
-  <div class="step"><div class="sn">6</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Notice the integration</h3>
     <p>Line 38 scheduled <code>generate_summary</code>. Cmd-click it to open <code>project/app/summarizer.py</code>. It downloads the web page, extracts a summary, and updates the same row. This is the part that talks to the outside world, so it's where failures you can't control happen (a slow site, a blocked page). That's why the app replies first and does this afterwards.</p>
   </div></div>
 
-  <div class="step"><div class="sn">7</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Now trace one yourself: GET /summaries/{id}/</h3>
     <p>Without help, follow <code>read_summary</code> in <code>summaries.py</code> (it starts at line 18) into <code>crud.get</code>. Then prove your understanding in <code>/docs</code>:</p>
     <ul>
@@ -113,7 +113,7 @@ class TextSummary(models.Model):
     </ul>
   </div></div>
 
-  <div class="step"><div class="sn">8</div><div>
+  <div class="step"><div class="sn"></div><div>
     <h3>Read the tests as a specification</h3>
     <p>Tests say what the code must do, in code. Open <code>project/tests/test_summaries.py</code>:</p>
     <div class="code-ex" data-file="project/tests/test_summaries.py" data-start="22" data-lines="22–24" data-mark="23,24">
